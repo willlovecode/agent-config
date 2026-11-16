@@ -18,6 +18,7 @@ import (
 	"github.com/willlovecode/agent-config/internal/policy"
 	"github.com/willlovecode/agent-config/internal/profile"
 	"github.com/willlovecode/agent-config/internal/scan"
+	"github.com/willlovecode/agent-config/internal/secrets"
 )
 
 var version = "0.1.0-dev" // set by the release build
@@ -36,6 +37,8 @@ const usage = `agtk %s: sets up Claude Code, Codex and Gemini CLI / Antigravity.
   agtk recommend [--profile ...]   catalog recommendations for this machine and the profile's answers
   agtk project add-checks <dir> "<command>" [--timeout 300]
                                    run the project's checks before the agent may stop
+  agtk secrets [dir ...]           find secrets saved in .claude/settings*.json and .codex/hooks.json
+                                   (default: this folder, ~/.claude and ~/.codex; never prints values)
   agtk check [repo]                catalog, baseline, profile and budget checks (CI)
   agtk hook git-guard              (called by Claude Code and Codex)
   agtk hook stop-checks "<command>" [timeoutSeconds]
@@ -69,6 +72,8 @@ func main() {
 		err = runRecommend(args)
 	case "project":
 		err = runProject(args)
+	case "secrets":
+		err = runSecrets(args)
 	case "check":
 		root := "."
 		if len(args) > 0 {
@@ -88,6 +93,18 @@ func main() {
 		fmt.Fprintln(os.Stderr, "agtk:", err)
 		os.Exit(1)
 	}
+}
+
+// runSecrets scans the given folders, or this folder plus the user-level agent folders.
+func runSecrets(args []string) error {
+	if len(args) == 0 {
+		args = []string{".", filepath.Join(home(), ".claude"), filepath.Join(home(), ".codex")}
+	}
+	found, err := secrets.Scan(args, os.Stdout)
+	if err == nil && len(found) > 0 {
+		err = fmt.Errorf("%d suspected secret(s) in agent settings files", len(found))
+	}
+	return err
 }
 
 func home() string {

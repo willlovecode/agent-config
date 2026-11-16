@@ -215,6 +215,12 @@ own `.agent-config-pin`; it strips `allowed-tools` from every skill and makes
 - `bootstrap/add-project-checks.ps1 -Project <dir> -Command "<checks>"` wires the
   Stop-hook check runner into one project (`.claude/settings.local.json`,
   `.codex/hooks.json`, both git-excluded).
+- `agtk secrets [dir ...]` scans `.claude/settings*.json` and `.codex/hooks.json` for passwords,
+  tokens and keys that "Yes, and don't ask again" saved into permission rules, and says whether
+  git tracks the file. It never prints values; the exit code is 1 on findings. Without arguments
+  it scans the current folder, `~/.claude` and `~/.codex`.
+- `scripts/trending.mjs` lists fast-growing GitHub repos beyond the 14 on github.com/trending
+  (trending slices by language plus the Search API through `gh`); see the header for options.
 - `bootstrap/build-work-kit.ps1` builds `dist/agent-kit-work.zip` for a work machine
   that can't clone this repo; it fails if a personal marker is in the kit. CI builds
   it as an artifact.
