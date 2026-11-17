@@ -4,8 +4,10 @@ package main
 import (
 	"flag"
 	"fmt"
+	fs2 "io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,6 +21,7 @@ import (
 	"github.com/willlovecode/agent-config/internal/profile"
 	"github.com/willlovecode/agent-config/internal/scan"
 	"github.com/willlovecode/agent-config/internal/secrets"
+	"github.com/willlovecode/agent-config/internal/verify"
 )
 
 var version = "0.1.0-dev" // set by the release build
@@ -39,6 +42,9 @@ const usage = `agtk %s: sets up Claude Code, Codex and Gemini CLI / Antigravity.
                                    run the project's checks before the agent may stop
   agtk secrets [dir ...]           find secrets saved in .claude/settings*.json and .codex/hooks.json
                                    (default: this folder, ~/.claude and ~/.codex; never prints values)
+  agtk verify [--profile ...]      start one short Claude Code session and compare what it loaded
+                                   with the profile (model, skills, subagents, MCP, git-guard);
+                                   uses a little of your usage, so not for CI
   agtk check [repo]                catalog, baseline, profile and budget checks (CI)
   agtk hook git-guard              (called by Claude Code and Codex)
   agtk hook stop-checks "<command>" [timeoutSeconds]
@@ -74,6 +80,8 @@ func main() {
 		err = runProject(args)
 	case "secrets":
 		err = runSecrets(args)
+	case "verify":
+		err = runVerify(args)
 	case "check":
 		root := "."
 		if len(args) > 0 {
@@ -103,6 +111,63 @@ func runSecrets(args []string) error {
 	found, err := secrets.Scan(args, os.Stdout)
 	if err == nil && len(found) > 0 {
 		err = fmt.Errorf("%d suspected secret(s) in agent settings files", len(found))
+	}
+	return err
+}
+
+// runVerify derives what a Claude Code session should load from the profile and compares it
+// with a live session.
+func runVerify(args []string) error {
+	fs := flag.NewFlagSet("verify", flag.ExitOnError)
+	prof := fs.String("profile", "", "profile folder or YAML file (default: the last applied)")
+	triggers := fs.Bool("triggers", false, "instead, test whether the profile's skills fire on realistic prompts")
+	extra := fs.String("extra", "", "with --triggers: an instruction line to try, added to the system prompt")
+	runs := fs.Int("runs", 1, "with --triggers: runs per prompt")
+	fs.Parse(args)
+	p, err := loadProfile(*prof)
+	if err != nil {
+		return err
+	}
+	cat, err := catalog.Load(agentconfig.Assets)
+	if err != nil {
+		return err
+	}
+	items, err := p.Resolve(cat)
+	if err != nil {
+		return err
+	}
+	var e verify.Expect
+	for _, it := range items {
+		forClaude := len(it.Tools) == 0 || slices.Contains(it.Tools, "claude_code")
+		switch {
+		case it.Kind == catalog.KindSkill && forClaude && it.Scope != "project":
+			e.Skills = append(e.Skills, it.ID)
+		case it.Kind == catalog.KindAgents:
+			ents, _ := fs2.ReadDir(agentconfig.Assets, it.Vendored)
+			for _, ent := range ents {
+				e.Agents = append(e.Agents, strings.TrimSuffix(ent.Name(), ".md"))
+			}
+		case it.Kind == catalog.KindMCP && forClaude:
+			e.MCP = append(e.MCP, it.ID)
+		case it.Kind == catalog.KindHook && it.ID == "git-guard":
+			e.Hook = true
+		}
+	}
+	if route, _, err := p.Answers.ResolveRouting(); err == nil && route != nil {
+		e.Model = route.Default("claude").Model
+	}
+	if *triggers {
+		fmt.Printf("Running %d prompts x %d in a scratch repo, up to 3 turns each, plan mode (uses your usage)...\n", len(verify.Triggers), *runs)
+		misses, err := verify.RunTriggers(e.Skills, *extra, max(*runs, 1), os.Stdout)
+		if err == nil && misses > 0 {
+			err = fmt.Errorf("%d prompt run(s) did not behave as expected", misses)
+		}
+		return err
+	}
+	fmt.Printf("Starting one headless Claude Code session in a scratch repo (small usage cost)...\n")
+	fails, err := verify.Run(e, os.Stdout)
+	if err == nil && fails > 0 {
+		err = fmt.Errorf("%d check(s) failed", fails)
 	}
 	return err
 }

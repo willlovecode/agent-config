@@ -219,6 +219,13 @@ own `.agent-config-pin`; it strips `allowed-tools` from every skill and makes
   tokens and keys that "Yes, and don't ask again" saved into permission rules, and says whether
   git tracks the file. It never prints values; the exit code is 1 on findings. Without arguments
   it scans the current folder, `~/.claude` and `~/.codex`.
+- `agtk verify [--profile dir]` starts one short headless Claude Code session in a scratch repo
+  and compares what it reports (model, skills, subagents, MCP servers) with the profile, then
+  has it try `git push --dry-run` to prove the git-guard hook fires. It also prints how many
+  skills the session lists in total. It costs a few cents of usage, so run it by hand, not in CI.
+  `agtk verify --triggers [--runs N] [--extra "line"]` instead sends ten realistic prompts and
+  counts whether the profile's skills fire when they should and stay quiet when they should not;
+  `--extra` tries an instruction line without installing it (prompts: `internal/verify/triggers.go`).
 - `scripts/trending.mjs` lists fast-growing GitHub repos beyond the 14 on github.com/trending
   (trending slices by language plus the Search API through `gh`); see the header for options.
 - `bootstrap/build-work-kit.ps1` builds `dist/agent-kit-work.zip` for a work machine
