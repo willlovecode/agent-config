@@ -142,7 +142,7 @@ func TestCorporateAndChoices(t *testing.T) {
 		t.Errorf("tools = %v", w.Values("tools"))
 	}
 	used, max := w.Budget()
-	if used <= 0 || max != 3100 {
+	if used <= 0 || max != 3150 {
 		t.Errorf("budget %d/%d", used, max)
 	}
 }

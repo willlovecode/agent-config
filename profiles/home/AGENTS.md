@@ -3,6 +3,11 @@
 - Projects live in `C:\Users\walbe\Code`, one folder per project.
 - Python projects use uv; JavaScript projects use the lockfile's package manager.
 
+## Skills
+- Before reading code or running commands: for a bug, failure or slowdown load the
+  diagnosing-bugs skill; for a new function or feature load tdd; for papers, DOIs or
+  citations load paper-lookup.
+
 ## Model choice
 Pick the cheapest setting that scores near the top for the kind of task. The
 table is a reading of FrontierCode 1.1 (all reasoning levels) from 2026-11-07 (unchanged since 2026-10-18);

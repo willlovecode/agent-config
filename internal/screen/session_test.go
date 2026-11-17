@@ -399,7 +399,7 @@ func TestItemsToggleViewsAndCost(t *testing.T) {
 	s, got := testSession(t, claude(), codex())
 	press(s, "y\r\r\r\r\r\r\r") // items
 	v := view(s, 100, 40)
-	if !strings.Contains(v, "of 3100 context tokens") || !strings.Contains(v, "tok") || !strings.Contains(v, "view: all") {
+	if !strings.Contains(v, "of 3150 context tokens") || !strings.Contains(v, "tok") || !strings.Contains(v, "view: all") {
 		t.Fatalf("items page shows the token cost:\n%s", v)
 	}
 	before := len(s.w.Profile().Items)
