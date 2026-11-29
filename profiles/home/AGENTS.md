@@ -1,5 +1,9 @@
 ## Environment (home)
-- Windows 11 desktop: Ryzen 5 3600, 16 GB RAM, RTX 3050 8 GB. Shell is PowerShell.
+- Windows 11 desktop: Ryzen 5 3600, 16 GB RAM, RTX 3050 8 GB. The agent's own shell tool is PowerShell.
+- Commands I run myself (deploys, ssh, anything I paste into a terminal): Git Bash only, never a mix.
+  Use forward-slash paths (`C:/Users/...`, `/c/Users/...`) and bash syntax (`KEY="..."`, `$KEY`). Do not
+  switch shells between answers or put PowerShell and bash in one answer; one fenced block per command,
+  tagged `bash`. If a runbook is written for another shell, say so and offer to convert it.
 - Projects live in `C:\Users\walbe\Code`, one folder per project.
 - Python projects use uv; JavaScript projects use the lockfile's package manager.
 
