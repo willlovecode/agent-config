@@ -26,7 +26,7 @@ lot of ground without making sessions slow or filling context before the task st
 
 | Layer | Contents | When it costs context | Budget (checked in CI) |
 |---|---|---|---|
-| Base rules | `AGENTS.md`: communication, autonomy, verification, git and secrets rules | Every session | ≤ 1,250 tokens |
+| Base rules | `AGENTS.md`: communication, autonomy, verification, git and secrets rules | Every session | ≤ 1,500 tokens |
 | Enforcement | Hooks (git guard, Stop checks), Codex execpolicy rules, permission denies | Never: runs as code | 0 |
 | Procedures | Skills, in packs | Description only; body on use | ≤ 15 listed skills, ≤ 1,500 tokens of descriptions; everything else explicit-only (0) |
 | Roles | Subagents (scout, implement, review, mechanic); Codex profiles | Description only | ≤ 400 tokens |

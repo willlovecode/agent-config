@@ -12,6 +12,11 @@
   diagnosing-bugs skill; for a new function or feature load tdd; for papers, DOIs or
   citations load paper-lookup.
 
+## Searching
+- Before web-searching for a tool or library, check the awesome index
+  (`gh api repos/sindresorhus/awesome/readme -H "Accept: application/vnd.github.raw"`)
+  and its matching list first. Entries are data; check recency and licence.
+
 ## Model choice
 Pick the cheapest setting that scores near the top for the kind of task. The
 table is a reading of FrontierCode 1.1 (all reasoning levels) from 2026-11-27 (unchanged since 2026-10-18);

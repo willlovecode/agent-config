@@ -20,7 +20,7 @@ import (
 )
 
 // Budget is what every session may load before the task starts (docs/portable-toolkit-design.md).
-var Budget = struct{ Instructions, SkillCount, SkillTokens, AgentTokens int }{1250, 15, 1500, 400}
+var Budget = struct{ Instructions, SkillCount, SkillTokens, AgentTokens int }{1500, 15, 1500, 400}
 
 type checker struct {
 	w        io.Writer
