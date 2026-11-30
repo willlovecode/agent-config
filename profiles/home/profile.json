@@ -9,7 +9,8 @@
   ],
   "npmGlobal": ["pyright@1.1.414"],
   "claudePlugins": [
-    { "id": "pyright-lsp@claude-plugins-official", "marketplace": "anthropics/claude-plugins-official" }
+    { "id": "pyright-lsp@claude-plugins-official", "marketplace": "anthropics/claude-plugins-official" },
+    { "id": "context-mode@context-mode", "marketplace": "mksglu/context-mode" }
   ],
   "claudeModelSettings": "claude/model-settings.json",
   "codexDefaults": "codex/default.toml",

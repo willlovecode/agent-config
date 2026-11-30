@@ -1,0 +1,16 @@
+id: context-mode
+task: General
+purpose: Keep large tool output (logs, test runs, big files, web pages) out of the context window.
+access: command
+needs: Node 24.15 or later; on Windows Git Bash. Runs local hooks and a local SQLite index; source-available licence, not open source.
+website: https://github.com/mksglu/context-mode
+kind: plugin
+summary: large tool output kept out of context
+tools: [claude_code]
+plugin:
+  id: context-mode@context-mode
+  marketplace: mksglu/context-mode
+audit: hooks wrap Bash, Read and WebFetch; ctx_execute and ctx_batch run shell outside Bash, so git-guard also matches them
+why:
+  recommended: long sessions with big logs and test output
+  not_recommended: short sessions; measured savings were still 0 B in the first test

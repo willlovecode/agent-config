@@ -26,6 +26,7 @@ items:
   - paper-lookup
   - context7
   - pyright-lsp
+  - context-mode
 project_items:
   - project: C:\Users\walbe\Code\energy-billing
     items: [spring-boot-skill]
