@@ -244,6 +244,9 @@ func GitGuard(in io.Reader, out io.Writer) {
 	var input struct {
 		ToolInput struct {
 			Command json.RawMessage `json:"command"`
+			// context-mode's sandbox tools run shell code outside Bash: ctx_execute takes code, ctx_batch commands.
+			Code     string   `json:"code"`
+			Commands []string `json:"commands"`
 		} `json:"tool_input"`
 	}
 	raw, err := io.ReadAll(in)
@@ -267,9 +270,13 @@ func GitGuard(in io.Reader, out io.Writer) {
 			words = append(words, fmt.Sprint(p))
 		}
 		candidates = append(append(candidates, strings.Join(words, " ")), words...)
-	} else {
+	} else if input.ToolInput.Code == "" && len(input.ToolInput.Commands) == 0 {
 		return // not a shell call
 	}
+	if input.ToolInput.Code != "" {
+		candidates = append(candidates, input.ToolInput.Code)
+	}
+	candidates = append(candidates, input.ToolInput.Commands...)
 	for _, c := range candidates {
 		if hit := CheckGit(c); hit != "" {
 			if strings.HasPrefix(hit, "a recursive delete") {

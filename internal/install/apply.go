@@ -476,7 +476,7 @@ func (a *applier) claudeConfig(items []*catalog.Item) error {
 		a.say("Enforcement")
 		if a.Tier == "A" {
 			// Fail closed when the hook cannot start or times out.
-			setHookGroup(s, "PreToolUse", "git-guard", ojson.Obj("matcher", "Bash|PowerShell", "hooks", []any{
+			setHookGroup(s, "PreToolUse", "git-guard", ojson.Obj("matcher", "Bash|PowerShell|mcp__.*__ctx_(execute|batch)", "hooks", []any{
 				ojson.Obj("type", "command", "command", a.exe, "args", []string{"hook", "git-guard"}, "timeout", 10, "onFailure", "block")}))
 			a.say("  Claude Code: git-guard PreToolUse hook")
 		} else {

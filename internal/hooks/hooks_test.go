@@ -73,6 +73,28 @@ func TestGitGuardBadInputDenies(t *testing.T) {
 			t.Errorf("must deny: %s", in)
 		}
 	}
+	// context-mode sandbox tools: ctx_execute (code) and ctx_batch (commands) run shell outside Bash.
+	for _, in := range []string{
+		`{"tool_name":"mcp__plugin_context-mode_context-mode__ctx_execute","tool_input":{"language":"shell","code":"cd x && git push --dry-run"}}`,
+		`{"tool_input":{"language":"powershell","code":"git reset --hard HEAD~1"}}`,
+		`{"tool_input":{"commands":["git status","git clean -fd"],"queries":["q"]}}`,
+	} {
+		out.Reset()
+		GitGuard(strings.NewReader(in), &out)
+		if out.Len() == 0 {
+			t.Errorf("must deny: %s", in)
+		}
+	}
+	for _, in := range []string{
+		`{"tool_input":{"language":"shell","code":"git log --oneline -5"}}`,
+		`{"tool_input":{"commands":["git status","git diff --stat"],"queries":["q"]}}`,
+	} {
+		out.Reset()
+		GitGuard(strings.NewReader(in), &out)
+		if out.Len() != 0 {
+			t.Errorf("must allow: %s", in)
+		}
+	}
 	out.Reset()
 	GitGuard(strings.NewReader(`{"tool_input":{"file_path":"x"}}`), &out)
 	if out.Len() != 0 {
