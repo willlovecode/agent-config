@@ -19,9 +19,6 @@ import (
 	"github.com/willlovecode/agent-config/internal/routing"
 )
 
-// Budget is what every session may load before the task starts (docs/portable-toolkit-design.md).
-var Budget = struct{ Instructions, SkillCount, SkillTokens, AgentTokens int }{1500, 15, 1500, 400}
-
 type checker struct {
 	w        io.Writer
 	failures int
@@ -250,6 +247,7 @@ type budgetRow struct {
 
 func (c *checker) budget(fsys fs.FS, p *profile.Profile, items []*catalog.Item, name string) {
 	skillCount, skillTokens, agentTokens := 0, 0, 0
+	lim := p.Limits()
 	var texts []string // joined before counting, as the instruction files are
 	for _, it := range items {
 		cost := catalog.Cost(fsys, it)
@@ -282,24 +280,24 @@ func (c *checker) budget(fsys fs.FS, p *profile.Profile, items []*catalog.Item, 
 	instructions := 0
 	if useClaude {
 		n := catalog.Tokens(claudeText)
-		rows = append(rows, budgetRow{"instructions (CLAUDE.md)", n, Budget.Instructions})
+		rows = append(rows, budgetRow{"instructions (CLAUDE.md)", n, lim.Instructions})
 		instructions = n
 	}
 	if useCodex {
 		n := catalog.Tokens(codexText)
-		rows = append(rows, budgetRow{"instructions (AGENTS.md)", n, Budget.Instructions})
+		rows = append(rows, budgetRow{"instructions (AGENTS.md)", n, lim.Instructions})
 		instructions = max(instructions, n) // a session loads one of the files
 	}
 	if contains(p.Answers.Tools, "gemini") {
 		n := catalog.Tokens(geminiText)
-		rows = append(rows, budgetRow{"instructions (GEMINI.md)", n, Budget.Instructions})
+		rows = append(rows, budgetRow{"instructions (GEMINI.md)", n, lim.Instructions})
 		instructions = max(instructions, n)
 	}
 	fmt.Fprintf(c.w, "\n%s\n", name)
 	rows = append(rows,
-		budgetRow{"listed skills (count)", skillCount, Budget.SkillCount},
-		budgetRow{"listed skill descriptions", skillTokens, Budget.SkillTokens},
-		budgetRow{"subagent descriptions", agentTokens, Budget.AgentTokens})
+		budgetRow{"listed skills (count)", skillCount, lim.SkillCount},
+		budgetRow{"listed skill descriptions", skillTokens, lim.SkillTokens},
+		budgetRow{"subagent descriptions", agentTokens, lim.AgentTokens})
 	for _, r := range rows {
 		mark := "ok  "
 		if r.val > r.max {

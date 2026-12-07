@@ -160,17 +160,19 @@ gateway mapping from the portable-toolkit design if they are present at all.
 
 ## 4. Budgets per profile
 
-`check.Budget` becomes per profile, read from `profiles/<name>/profile.json`:
+Built. The limits are per profile, set in `profile.yaml` (`profile.Limits` in Go,
+`limits()` in `checks/budget.mjs`); a key left out keeps the default:
 
-```json
-"budget": { "instructions": 5000 }
+```yaml
+context_budget:
+  instructions: 5000   # also skill_count, skill_tokens, agent_tokens
 ```
 
 - work: instructions up to 5,000 tokens; skill and subagent budgets unchanged
   (15 skills, 1,500 tokens of descriptions, 400 tokens of subagent descriptions).
 - home and cloud: unchanged at 1,500.
-- `agtk check` and the wizard's usage line (`internal/wizard/wizard.go:262`) use the
-  active profile's numbers. The check still fails above budget; the point is a larger
+- `agtk check`, `checks/budget.mjs` and the wizard's usage line use the profile's
+  numbers; the wizard keeps a loaded profile's `context_budget` when it saves. The check still fails above budget; the point is a larger
   ceiling, not none, because very long instruction files are followed less reliably.
 
 ## Build order

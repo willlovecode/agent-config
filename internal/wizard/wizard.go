@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 
 	"github.com/willlovecode/agent-config/internal/catalog"
-	"github.com/willlovecode/agent-config/internal/check"
 	"github.com/willlovecode/agent-config/internal/policy"
 	"github.com/willlovecode/agent-config/internal/profile"
 	"github.com/willlovecode/agent-config/internal/routing"
@@ -64,6 +63,7 @@ type Wizard struct {
 	answered      map[string]bool // questions the user answered, or a loaded file did, so defaults leave them alone
 	legacyRouting bool
 	loadedModels  []routing.Model
+	contextBudget *profile.Limits // from a loaded profile; the wizard asks no question for it
 }
 
 func New(cat *catalog.Catalog, assets fs.FS, s *scan.Result) *Wizard {
@@ -259,7 +259,8 @@ func (w *Wizard) Budget() (used, limit int) {
 	if r, _, err := w.Answers().ResolveRouting(); err == nil {
 		used += max(catalog.Tokens(r.Section(routing.ToolClaude)), catalog.Tokens(r.Section(routing.ToolCodex)))
 	}
-	return used, check.Budget.Instructions + check.Budget.SkillTokens + check.Budget.AgentTokens
+	lim := (&profile.Profile{ContextBudget: w.contextBudget}).Limits()
+	return used, lim.Instructions + lim.SkillTokens + lim.AgentTokens
 }
 
 // ProfilePath is where the answers are saved, so `agtk apply` can repeat them.
@@ -273,7 +274,7 @@ func ProfilePath() (string, error) {
 
 // Profile is the setup the answers and choices add up to.
 func (w *Wizard) Profile() *profile.Profile {
-	p := &profile.Profile{Description: "Set up with the agtk wizard", Answers: w.Answers(), Items: []string{}}
+	p := &profile.Profile{Description: "Set up with the agtk wizard", Answers: w.Answers(), Items: []string{}, ContextBudget: w.contextBudget}
 	project := profile.ProjectItems{Project: w.Project}
 	for _, l := range w.Lines() {
 		if l.On {
@@ -293,6 +294,7 @@ func (w *Wizard) Profile() *profile.Profile {
 // Load fills the answers and choices from a saved profile or an answers file.
 func (w *Wizard) Load(p *profile.Profile) error {
 	a := p.Answers
+	w.contextBudget = p.ContextBudget
 	if w.Policy.Company(a) {
 		w.values["use"] = []string{"company"}
 	} else if a.Use != "" {

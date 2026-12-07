@@ -454,6 +454,23 @@ func TestModelsCanRouteCodexOnly(t *testing.T) {
 	}
 }
 
+func TestLoadedContextBudgetSetsTheLimitAndIsSavedAgain(t *testing.T) {
+	w := newWizard(t)
+	if _, limit := w.Budget(); limit != 3400 {
+		t.Fatalf("default limit = %d, want 1500+1500+400", limit)
+	}
+	p := &profile.Profile{Answers: profile.Answers{Use: "company", Tools: []string{"codex"}}, ContextBudget: &profile.Limits{Instructions: 5000}}
+	if err := w.Load(p); err != nil {
+		t.Fatal(err)
+	}
+	if _, limit := w.Budget(); limit != 6900 {
+		t.Errorf("limit = %d, want 5000+1500+400", limit)
+	}
+	if b := w.Profile().ContextBudget; b == nil || b.Instructions != 5000 {
+		t.Errorf("saved context_budget = %+v", b)
+	}
+}
+
 func TestBudgetIncludesTheRoutingTable(t *testing.T) {
 	w := newWizard(t)
 	w.Set(w.Questions(StageModels)[2], "claude_pro")

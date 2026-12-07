@@ -53,9 +53,43 @@ type Profile struct {
 	ClaudeModelSettings string         `yaml:"claude_model_settings,omitempty"` // JSON merged into settings.json modelSettings
 	CodexDefaults       string         `yaml:"codex_defaults,omitempty"`        // TOML whose model keys go into config.toml
 	CodexProfiles       []string       `yaml:"codex_profiles,omitempty"`        // TOML files copied into ~/.codex
+	ContextBudget       *Limits        `yaml:"context_budget,omitempty"`        // overrides DefaultLimits; zero fields keep the default
 
 	Dir  string `yaml:"-"` // folder holding the profile; side files resolve against it
 	Path string `yaml:"-"`
+}
+
+// Limits is what every session may load before the task starts, in estimated tokens
+// (docs/portable-toolkit-design.md; checks/budget.mjs mirrors these numbers).
+type Limits struct {
+	Instructions int `yaml:"instructions,omitempty"`
+	SkillCount   int `yaml:"skill_count,omitempty"`
+	SkillTokens  int `yaml:"skill_tokens,omitempty"`
+	AgentTokens  int `yaml:"agent_tokens,omitempty"`
+}
+
+var DefaultLimits = Limits{Instructions: 1500, SkillCount: 15, SkillTokens: 1500, AgentTokens: 400}
+
+// Limits are the default limits with the profile's context_budget applied.
+func (p *Profile) Limits() Limits {
+	l := DefaultLimits
+	b := p.ContextBudget
+	if b == nil {
+		return l
+	}
+	if b.Instructions > 0 {
+		l.Instructions = b.Instructions
+	}
+	if b.SkillCount > 0 {
+		l.SkillCount = b.SkillCount
+	}
+	if b.SkillTokens > 0 {
+		l.SkillTokens = b.SkillTokens
+	}
+	if b.AgentTokens > 0 {
+		l.AgentTokens = b.AgentTokens
+	}
+	return l
 }
 
 // Load reads profile.yaml from a folder, or the given YAML file.

@@ -67,6 +67,37 @@ func TestModelSettingsMustAgreeWithThePreset(t *testing.T) {
 	}
 }
 
+// budgetFailures runs the budget check on a profile whose instructions are about 3,000
+// tokens, with the given context_budget block (empty for none).
+func budgetFailures(t *testing.T, contextBudget string) (int, string) {
+	t.Helper()
+	dir := t.TempDir()
+	yaml := "description: test\nanswers:\n  use: company\n  tools: [codex]\nitems: []\ninstructions: AGENTS.md\n" + contextBudget
+	if err := os.WriteFile(filepath.Join(dir, "profile.yaml"), []byte(yaml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "AGENTS.md"), []byte(strings.Repeat("Rule text. ", 1100)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p, err := profile.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	ch := &checker{w: &out}
+	ch.budget(os.DirFS(dir), p, nil, "test")
+	return ch.failures, out.String()
+}
+
+func TestBudgetUsesTheProfilesInstructionLimit(t *testing.T) {
+	if n, out := budgetFailures(t, "context_budget:\n  instructions: 5000\n"); n != 0 || !strings.Contains(out, "/ 5000") {
+		t.Errorf("3,000 tokens under a 5,000 limit should pass:\n%s", out)
+	}
+	if n, out := budgetFailures(t, ""); n != 1 || !strings.Contains(out, "/ 1500") {
+		t.Errorf("3,000 tokens under the default 1,500 limit should fail once:\n%s", out)
+	}
+}
+
 // The repository's own profiles must pass.
 func TestRepoProfilesAgreeWithTheirPresets(t *testing.T) {
 	dirs, err := filepath.Glob("../../profiles/*/profile.yaml")

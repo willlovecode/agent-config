@@ -18,3 +18,6 @@ items:
   - grilling
   - grill-me
 instructions: AGENTS.md
+# The Copilot plan has room for longer rules than home; other limits stay at the default.
+context_budget:
+  instructions: 5000
