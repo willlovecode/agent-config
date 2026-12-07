@@ -147,7 +147,7 @@ func validate(fsys fs.FS, it *Item, file string) error {
 		return bad("summary and tools are required")
 	}
 	for _, t := range it.Tools {
-		if t != "claude_code" && t != "codex" && t != "gemini" {
+		if t != "claude_code" && t != "codex" && t != "gemini" && t != "copilot" {
 			return bad("unknown tool %q", t)
 		}
 	}

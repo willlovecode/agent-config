@@ -493,6 +493,46 @@ func mustYAML(t *testing.T, v any) []byte {
 	return b
 }
 
+func TestToolsQuestionOffersCopilot(t *testing.T) {
+	w := newWizard(t)
+	tools := w.Questions(StageModels)[0]
+	if w.Has("tools", "copilot") {
+		t.Error("Copilot is on by default only when the scan finds it")
+	}
+	if ToolLabel("copilot") != "GitHub Copilot CLI" {
+		t.Errorf("label %q", ToolLabel("copilot"))
+	}
+	found := fakeScan()
+	found.Programs = append(found.Programs, &scan.Program{Name: "copilot", Fact: "copilot", Version: "1.0.101"})
+	assets := os.DirFS("../..")
+	cat, err := catalog.Load(assets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(New(cat, assets, found).Values("tools"), ","); got != "claude_code,copilot" {
+		t.Errorf("tools default with copilot on PATH = %s", got)
+	}
+
+	w.Set(tools, "copilot")
+	w.Set(tools, "claude_code") // Copilot alone
+	if msg := w.Blocked(tools); msg != "" {
+		t.Errorf("Copilot alone must be allowed: %s", msg)
+	}
+	for _, id := range []string{"instructions-base", "subagents", "tdd"} {
+		if !on(w)[id] {
+			t.Errorf("%s is offered for Copilot", id)
+		}
+	}
+	p := w.Profile()
+	if s := SetupSummary(p); !strings.Contains(s, "Copilot") {
+		t.Errorf("summary %q", s)
+	}
+	if d := strings.Join(w.ReviewDetails(p), "\n"); !strings.Contains(d, "GitHub Copilot CLI / user\n  Skills: ") ||
+		!strings.Contains(d, "  Instructions: instructions-base\n  Agents: subagents\n  Guards: git-guard") {
+		t.Errorf("review lacks the Copilot block:\n%s", d)
+	}
+}
+
 func TestToolsQuestionOffersGemini(t *testing.T) {
 	w := newWizard(t)
 	tools := w.Questions(StageModels)[0]
@@ -500,7 +540,7 @@ func TestToolsQuestionOffersGemini(t *testing.T) {
 	for _, o := range tools.Options {
 		values = append(values, o.Value)
 	}
-	if strings.Join(values, ",") != "claude_code,codex,gemini" {
+	if strings.Join(values, ",") != "claude_code,codex,gemini,copilot" {
 		t.Fatalf("tools options = %v", values)
 	}
 	if w.Has("tools", "gemini") {

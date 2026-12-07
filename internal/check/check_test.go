@@ -70,9 +70,13 @@ func TestModelSettingsMustAgreeWithThePreset(t *testing.T) {
 // budgetFailures runs the budget check on a profile whose instructions are about 3,000
 // tokens, with the given context_budget block (empty for none).
 func budgetFailures(t *testing.T, contextBudget string) (int, string) {
+	return toolBudget(t, "codex", contextBudget)
+}
+
+func toolBudget(t *testing.T, tools, contextBudget string) (int, string) {
 	t.Helper()
 	dir := t.TempDir()
-	yaml := "description: test\nanswers:\n  use: company\n  tools: [codex]\nitems: []\ninstructions: AGENTS.md\n" + contextBudget
+	yaml := "description: test\nanswers:\n  use: company\n  tools: [" + tools + "]\nitems: []\ninstructions: AGENTS.md\n" + contextBudget
 	if err := os.WriteFile(filepath.Join(dir, "profile.yaml"), []byte(yaml), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -95,6 +99,13 @@ func TestBudgetUsesTheProfilesInstructionLimit(t *testing.T) {
 	}
 	if n, out := budgetFailures(t, ""); n != 1 || !strings.Contains(out, "/ 1500") {
 		t.Errorf("3,000 tokens under the default 1,500 limit should fail once:\n%s", out)
+	}
+}
+
+func TestBudgetCountsCopilotInstructions(t *testing.T) {
+	n, out := toolBudget(t, "copilot", "")
+	if n != 1 || !strings.Contains(out, "OVER instructions (Copilot)") || strings.Contains(out, "AGENTS.md") {
+		t.Errorf("a copilot-only profile is checked on its own instruction file:\n%s", out)
 	}
 }
 

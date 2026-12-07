@@ -134,16 +134,19 @@ Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C shi
 
 ## 3. Copilot CLI as a target tool
 
-New `copilot` option in the Models stage, pre-selected when `copilot` is on PATH. What
-agtk writes, all user-level:
+Built. New `copilot` option in the Models stage, pre-selected when `copilot` is on
+PATH (VS Code's `copilot` install shim does not count). What agtk writes, all user-level:
 
 | Piece | Location |
 |---|---|
-| Base + work rules | `~/.copilot/instructions/agtk.instructions.md` |
-| Subagents (scout, implement, review, mechanic) | `~/.copilot/agents/*` |
-| Skills from the chosen packs | `~/.copilot/skills/` |
-| Git guard and Stop checks | `~/.copilot/hooks` (format to be checked; until then Tier B behaviour: guard as a rule) |
-| Settings (model defaults) | `~/.copilot/settings.json`, merged |
+| Base + work rules | `~/.copilot/instructions/agtk.instructions.md` (`applyTo: "**"`, no routing table) |
+| Subagents (scout, implement, review, mechanic) | `~/.copilot/agents/<name>.agent.md`: Claude tools mapped to Copilot aliases (Read→read, Grep/Glob→search, Edit/Write→edit, Bash→execute), `model` from routing when Copilot models are confirmed |
+| Skills from the chosen packs | `~/.copilot/skills/<id>`, linked to `~/.agents/skills` when Codex also gets them |
+| Git guard | A rule in the instructions. Copilot's `preToolUse` input is not documented, so no hook yet |
+| Settings | Untouched: no documented default-model key, and unknown keys warn at startup |
+
+Not yet for Copilot: project-scoped skills (where Copilot reads a repository's skills is
+not confirmed) and Stop checks.
 
 Model routing for the work profile, all through the Copilot plan:
 
@@ -180,7 +183,8 @@ context_budget:
 1. Per-profile budgets (small, unblocks writing a longer work AGENTS.md). **Built.**
 2. `agtk analyze` step 1 (facts) with tests on fixture repos. **Built** (`internal/analyze`,
    `agtk analyze`); on the home PC: 41 repos in about 4 seconds.
-3. Copilot CLI target: instructions, agents, skills, settings.
+3. Copilot CLI target: instructions, agents, skills. **Built**; the work profile now
+   includes `copilot`.
 4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill.
 5. `agtk terminal capture` at home, then review what it captured.
 6. Terminal stage and apply, with undo.

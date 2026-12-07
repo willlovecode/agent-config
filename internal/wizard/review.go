@@ -25,6 +25,9 @@ func SetupSummary(p *profile.Profile) string {
 	if contains(a.Tools, "gemini") {
 		tools = append(tools, "Gemini")
 	}
+	if contains(a.Tools, "copilot") {
+		tools = append(tools, "Copilot")
+	}
 	if preset, ok := routing.Get(a.Routing); ok {
 		models = preset.Label + " routing"
 	}
@@ -43,8 +46,9 @@ func (w *Wizard) ReviewDetails(p *profile.Profile) []string {
 	var out []string
 	a := p.Answers
 	items, _ := p.Resolve(w.Catalog)
-	for _, tool := range []string{"claude_code", "codex", "gemini"} {
-		if (len(a.Tools) > 0 || tool == "gemini") && !contains(a.Tools, tool) {
+	for _, tool := range []string{"claude_code", "codex", "gemini", "copilot"} {
+		optIn := tool == "gemini" || tool == "copilot" // never implied by an empty tools list
+		if (len(a.Tools) > 0 || optIn) && !contains(a.Tools, tool) {
 			continue
 		}
 		out = append(out, ToolLabel(tool)+" / user")

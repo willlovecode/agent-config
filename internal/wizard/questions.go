@@ -86,9 +86,10 @@ var questions = []*Question{
 			{Value: "claude_code", Label: "Claude Code", Detail: "Prepare Claude Code's instructions, skills and settings.\nInstall guide: https://code.claude.com/docs/en/setup"},
 			{Value: "codex", Label: "Codex", Detail: "Prepare Codex's instructions, skills and settings.\nInstall guide: https://learn.chatgpt.com/docs/quickstart"},
 			{Value: "gemini", Label: "Gemini CLI / Antigravity", Detail: "Write ~/.gemini/GEMINI.md, which both read. No skills, settings or hooks.\nInstall guide: https://github.com/google-gemini/gemini-cli"},
+			{Value: "copilot", Label: "GitHub Copilot CLI", Detail: "Prepare Copilot's instructions, custom agents and skills in ~/.copilot. The git guard is a rule there, not a hook.\nInstall guide: https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli"},
 		}, def: func(w *Wizard) []string {
 			var out []string
-			for _, tool := range []string{"claude_code", "codex", "gemini"} {
+			for _, tool := range []string{"claude_code", "codex", "gemini", "copilot"} {
 				if w.Scan.Find(tool) != nil {
 					out = append(out, tool)
 				}

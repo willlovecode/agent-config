@@ -69,10 +69,12 @@ type applier struct {
 	s             *session
 	codex, claude string
 	gemini        string
+	copilot       string
 	exe           string // installed agtk binary
 	useClaude     bool
 	useCodex      bool
 	useGemini     bool // only when chosen: older profiles without the tool keep their files
+	useCopilot    bool // likewise
 	route         *routing.Setup
 	followUps     []string
 }
@@ -122,11 +124,13 @@ func run(o Options) (*applier, error) {
 	if err := o.Policy.Check(o.Profile, o.Catalog, items); err != nil {
 		return nil, err
 	}
-	a := &applier{Options: o, codex: filepath.Join(o.Home, ".codex"), claude: filepath.Join(o.Home, ".claude"), gemini: filepath.Join(o.Home, ".gemini")}
+	a := &applier{Options: o, codex: filepath.Join(o.Home, ".codex"), claude: filepath.Join(o.Home, ".claude"),
+		gemini: filepath.Join(o.Home, ".gemini"), copilot: filepath.Join(o.Home, ".copilot")}
 	tools := o.Profile.Answers.Tools
 	a.useClaude = len(tools) == 0 || contains(tools, "claude_code")
 	a.useCodex = len(tools) == 0 || contains(tools, "codex")
 	a.useGemini = contains(tools, "gemini")
+	a.useCopilot = contains(tools, "copilot")
 	route, skipped, err := o.Profile.Answers.ResolveRouting()
 	if err != nil {
 		return nil, err
@@ -148,7 +152,7 @@ func run(o Options) (*applier, error) {
 		a.say("Backup: %s", a.s.dir)
 	}
 
-	steps := []func([]*catalog.Item) error{a.binary, a.instructions, a.codexConfig, a.claudeConfig, a.skills, a.tools}
+	steps := []func([]*catalog.Item) error{a.binary, a.instructions, a.codexConfig, a.claudeConfig, a.copilotAgents, a.skills, a.tools}
 	for _, step := range steps {
 		if err := step(items); err != nil {
 			return nil, err
@@ -257,14 +261,20 @@ func InstructionTexts(parts []string, route *routing.Preset, plans []string) (cl
 	return claude, codex
 }
 
-// SetupInstructionTexts builds the three instruction files. GEMINI.md is the plain text
-// of AGENTS.md (no routing table) plus the handoff procedure.
-func SetupInstructionTexts(parts []string, route *routing.Setup) (claude, codex, gemini string) {
+// BaseInstructionText is the generated notice and the instruction parts, without any
+// tool's routing table.
+func BaseInstructionText(parts []string) string {
 	trimmed := make([]string, len(parts))
 	for i, p := range parts {
 		trimmed[i] = strings.TrimRight(strings.TrimPrefix(p, utf8BOM), "\r\n \t")
 	}
-	codex = generatedNotice + "\n\n" + strings.Join(trimmed, "\n\n") + "\n"
+	return generatedNotice + "\n\n" + strings.Join(trimmed, "\n\n") + "\n"
+}
+
+// SetupInstructionTexts builds the three instruction files. GEMINI.md is the plain text
+// of AGENTS.md (no routing table) plus the handoff procedure.
+func SetupInstructionTexts(parts []string, route *routing.Setup) (claude, codex, gemini string) {
+	codex = BaseInstructionText(parts)
 	claude = codex
 	gemini = codex + "\n" + geminiHandoff
 	if section := route.Section(routing.ToolClaude); section != "" {
@@ -314,6 +324,13 @@ func (a *applier) instructions(items []*catalog.Item) error {
 			return err
 		}
 		a.say("  ~/.gemini/GEMINI.md (%d tokens approx.)", catalog.Tokens(geminiText))
+	}
+	if a.useCopilot {
+		text := CopilotInstructionText(BaseInstructionText(parts), hasItem(items, "git-guard"))
+		if err := a.writeFile(copilotInstructions(a.Home), []byte(text)); err != nil {
+			return err
+		}
+		a.say("  ~/.copilot/instructions/agtk.instructions.md (%d tokens approx.)", catalog.Tokens(text))
 	}
 	if a.route != nil {
 		a.say("  model routing guidance: preset %s", a.route.Preset.ID)
@@ -557,20 +574,28 @@ func (a *applier) skills(items []*catalog.Item) error {
 	return a.installSkills(list, a.Home)
 }
 
-// installSkills puts shared skills in <root>/.agents/skills (Codex reads it) with a
-// junction per skill in <root>/.claude/skills; Claude-only skills go there directly.
+// installSkills puts a skill in <root>/.agents/skills when Codex gets it (Codex reads
+// that folder), else in Claude Code's or Copilot's own folder, and links it into the
+// other chosen tools' folders.
 func (a *applier) installSkills(list []*catalog.Item, root string) error {
 	shared := filepath.Join(root, ".agents", "skills")
 	claude := filepath.Join(root, ".claude", "skills")
+	copilot := filepath.Join(root, ".copilot", "skills")
 	for _, it := range list {
 		toCodex := it.Supports("codex") && a.useCodex
 		toClaude := it.Supports("claude_code") && a.useClaude
-		if !toCodex && !toClaude {
-			continue
-		}
-		home := claude
-		if toCodex {
+		// Only user-level: where Copilot reads a repository's own skills is not confirmed yet.
+		toCopilot := it.Supports("copilot") && a.useCopilot && root == a.Home
+		var home string
+		switch {
+		case toCodex:
 			home = shared
+		case toClaude:
+			home = claude
+		case toCopilot:
+			home = copilot
+		default:
+			continue
 		}
 		dest := filepath.Join(home, it.ID)
 		pin := filepath.Join(dest, ".agent-config-pin")
@@ -612,18 +637,24 @@ func (a *applier) installSkills(list []*catalog.Item, root string) error {
 			}
 			a.say("  install  %s  (%s%s)", it.ID, short, note)
 		}
-		if toClaude && home == shared {
-			link := filepath.Join(claude, it.ID)
+		for _, l := range []struct {
+			on       bool
+			dir, who string
+		}{{toClaude, claude, "Claude Code"}, {toCopilot, copilot, "Copilot"}} {
+			if !l.on || home == l.dir {
+				continue
+			}
+			link := filepath.Join(l.dir, it.ID)
 			if !exists(link) {
 				if !a.DryRun {
-					if err := os.MkdirAll(claude, 0o755); err != nil {
+					if err := os.MkdirAll(l.dir, 0o755); err != nil {
 						return err
 					}
 				}
 				if err := a.link(link, dest); err != nil {
 					return err
 				}
-				a.say("  linked   %s -> Claude Code", it.ID)
+				a.say("  linked   %s -> %s", it.ID, l.who)
 			}
 		}
 	}

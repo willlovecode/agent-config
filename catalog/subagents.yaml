@@ -5,7 +5,7 @@ access: local
 kind: agents
 pack: core
 summary: scout, mechanic, implement, review subagents
-tools: [claude_code]
+tools: [claude_code, copilot]
 vendored: packs/core/agents
 recommend_when: always
 why:

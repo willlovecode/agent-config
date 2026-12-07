@@ -12,7 +12,7 @@ import (
 func SystemLines(r *scan.Result) []string {
 	lines := []string{fmt.Sprintf("System check complete. %s/%s, %d CPU threads, %.0f GB RAM. Tier %s.", r.OS, r.Arch, r.CPUs, r.RAMGB, r.Tier)}
 	for _, tool := range []struct{ fact, label string }{
-		{"claude_code", "Claude Code"}, {"codex", "Codex"}, {"gemini", "Gemini CLI"},
+		{"claude_code", "Claude Code"}, {"codex", "Codex"}, {"gemini", "Gemini CLI"}, {"copilot", "GitHub Copilot CLI"},
 	} {
 		status := "not on PATH"
 		if p := r.Find(tool.fact); p != nil {
@@ -26,7 +26,7 @@ func SystemLines(r *scan.Result) []string {
 	var found []string
 	for _, p := range r.Programs {
 		switch p.Fact {
-		case "claude_code", "codex", "gemini":
+		case "claude_code", "codex", "gemini", "copilot":
 			continue
 		}
 		if p.Version != "" {

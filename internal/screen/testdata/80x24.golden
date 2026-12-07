@@ -20,6 +20,7 @@ Choice [ynq] (Enter = y):
     Claude Code - on PATH (2.1.318)
     Codex - on PATH (0.166.0)
     Gemini CLI - not on PATH
+    GitHub Copilot CLI - not on PATH
 
   (y)  Continue.
   (b)  Back.
@@ -118,6 +119,7 @@ Choice [1-7y?pbrq] (Enter = y):
   (1)  [x] Claude Code  (found: 2.1.318) - Prepare Claude Code's instruction...
   (2)  [x] Codex  (found: 0.166.0) - Prepare Codex's instructions, skills an...
   (3)  [ ] Gemini CLI / Antigravity  (install later) - Write ~/.gemini/GEMIN...
+  (4)  [ ] GitHub Copilot CLI  (install later) - Prepare Copilot's instructi...
 
   (y)  Continue.
   (?)  Describe a choice.
@@ -125,7 +127,7 @@ Choice [1-7y?pbrq] (Enter = y):
   (r)  Restart from the beginning.
   (q)  Quit and do nothing.
 
-Choice [1-3y?brq] (Enter = y): 
+Choice [1-4y?brq] (Enter = y): 
 ===== tools-blocked
                        agtk setup | step 3 of 6 | Models
 
@@ -135,6 +137,7 @@ Choice [1-3y?brq] (Enter = y):
   (1)  [ ] Claude Code  (found: 2.1.318) - Prepare Claude Code's instruction...
   (2)  [ ] Codex  (found: 0.166.0) - Prepare Codex's instructions, skills an...
   (3)  [ ] Gemini CLI / Antigravity  (install later) - Write ~/.gemini/GEMIN...
+  (4)  [ ] GitHub Copilot CLI  (install later) - Prepare Copilot's instructi...
 
   (y)  Continue.
   (?)  Describe a choice.
@@ -143,7 +146,7 @@ Choice [1-3y?brq] (Enter = y):
   (q)  Quit and do nothing.
 
   Select at least one agent tool to continue.
-Choice [1-3y?brq] (Enter = y): 
+Choice [1-4y?brq] (Enter = y): 
 ===== plans
                 agtk setup | step 3 of 6 | Models | page 1 of 4
 

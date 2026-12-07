@@ -20,6 +20,7 @@ Choice [ynq] (Enter = y):
     Claude Code - on PATH (2.1.318)
     Codex - on PATH (0.166.0)
     Gemini CLI - not on PATH
+    GitHub Copilot CLI - not on PATH
 
   [1m(y)[0m  Continue.
   [1m(b)[0m  Back.
@@ -118,6 +119,7 @@ Choice [1-7y?pbrq] (Enter = y):
   [1m(1)[0m  [x] Claude Code  (found: 2.1.318)[2m - Prepare Claude Code's instruction...[0m
   [1m(2)[0m  [x] Codex  (found: 0.166.0)[2m - Prepare Codex's instructions, skills an...[0m
   [1m(3)[0m  [ ] Gemini CLI / Antigravity  (install later)[2m - Write ~/.gemini/GEMIN...[0m
+  [1m(4)[0m  [ ] GitHub Copilot CLI  (install later)[2m - Prepare Copilot's instructi...[0m
 
   [1m(y)[0m  Continue.
   [1m(?)[0m  Describe a choice.
@@ -125,7 +127,7 @@ Choice [1-7y?pbrq] (Enter = y):
   [1m(r)[0m  Restart from the beginning.
   [1m(q)[0m  Quit and do nothing.
 
-Choice [1-3y?brq] (Enter = y): 
+Choice [1-4y?brq] (Enter = y): 
 ===== tools-blocked
                        [2magtk setup | step 3 of 6 | Models[0m
 
@@ -135,6 +137,7 @@ Choice [1-3y?brq] (Enter = y):
   [1m(1)[0m  [ ] Claude Code  (found: 2.1.318)[2m - Prepare Claude Code's instruction...[0m
   [1m(2)[0m  [ ] Codex  (found: 0.166.0)[2m - Prepare Codex's instructions, skills an...[0m
   [1m(3)[0m  [ ] Gemini CLI / Antigravity  (install later)[2m - Write ~/.gemini/GEMIN...[0m
+  [1m(4)[0m  [ ] GitHub Copilot CLI  (install later)[2m - Prepare Copilot's instructi...[0m
 
   [1m(y)[0m  Continue.
   [1m(?)[0m  Describe a choice.
@@ -143,7 +146,7 @@ Choice [1-3y?brq] (Enter = y):
   [1m(q)[0m  Quit and do nothing.
 
   [1mSelect at least one agent tool to continue.[0m
-Choice [1-3y?brq] (Enter = y): 
+Choice [1-4y?brq] (Enter = y): 
 ===== plans
                 [2magtk setup | step 3 of 6 | Models | page 1 of 4[0m
 

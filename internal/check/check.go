@@ -293,6 +293,15 @@ func (c *checker) budget(fsys fs.FS, p *profile.Profile, items []*catalog.Item, 
 		rows = append(rows, budgetRow{"instructions (GEMINI.md)", n, lim.Instructions})
 		instructions = max(instructions, n)
 	}
+	if contains(p.Answers.Tools, "copilot") {
+		guard := false
+		for _, it := range items {
+			guard = guard || it.ID == "git-guard"
+		}
+		n := catalog.Tokens(install.CopilotInstructionText(install.BaseInstructionText(texts), guard))
+		rows = append(rows, budgetRow{"instructions (Copilot)", n, lim.Instructions})
+		instructions = max(instructions, n)
+	}
 	fmt.Fprintf(c.w, "\n%s\n", name)
 	rows = append(rows,
 		budgetRow{"listed skills (count)", skillCount, lim.SkillCount},

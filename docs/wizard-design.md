@@ -1,6 +1,6 @@
 # agtk setup wizard
 
-`agtk` guides setup for Claude Code, Codex, and Gemini CLI / Antigravity. The
+`agtk` guides setup for Claude Code, Codex, GitHub Copilot CLI, and Gemini CLI / Antigravity. The
 terminal and `--answers` modes share the wizard core and install engine.
 Personal profiles live on disk. The catalog, base instructions, and vendored
 packs ship inside the binary.

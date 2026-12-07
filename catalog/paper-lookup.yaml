@@ -6,7 +6,7 @@ needs: Python and access to external scholarly APIs.
 kind: skill
 pack: research
 summary: 18 scholarly APIs with provenance
-tools: [claude_code, codex]
+tools: [claude_code, codex, copilot]
 source:
   repo: K-Dense-AI/scientific-agent-skills
   path: skills/paper-lookup

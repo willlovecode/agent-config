@@ -6,7 +6,7 @@ summary: Security review of changes and Git history
 purpose: Review a diff for regressions, changed trust boundaries and missing tests.
 access: network
 needs: Git for local diffs; optional gh commands for GitHub PRs.
-tools: [claude_code, codex]
+tools: [claude_code, codex, copilot]
 explicit_only: true
 source:
   repo: trailofbits/skills

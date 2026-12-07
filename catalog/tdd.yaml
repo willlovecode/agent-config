@@ -9,7 +9,7 @@ access: local
 kind: skill
 pack: core
 summary: test-first loop
-tools: [claude_code, codex]
+tools: [claude_code, codex, copilot]
 source:
   repo: mattpocock/skills
   path: skills/engineering/tdd

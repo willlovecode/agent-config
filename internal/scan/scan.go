@@ -52,7 +52,7 @@ func programs() []*Program {
 		p("claude", "claude_code"), p("codex", "codex"), p("gemini", "gemini"), p("agy", "gemini"), p("git", "git"), p("node", "node"),
 		p("npm", "npm"), p("java", "jdk", "-version"), p("mvn", "maven"), p("gradle", "gradle"),
 		p("python3", "python"), p("python", "python"), p("uv", "uv"), p("go", "go", "version"),
-		p("docker", "docker"),
+		p("docker", "docker"), p("copilot", "copilot"),
 	}
 }
 
@@ -120,6 +120,9 @@ func probe(p *Program) {
 	out, _ := exec.CommandContext(ctx, p.path, p.Args...).CombinedOutput()
 	if v := versionRe.FindString(string(out)); v != "" {
 		p.Version = v
+	} else if strings.Contains(strings.ToLower(string(out)), "was not found") {
+		// An install shim, such as VS Code's copilot, that only offers to install the tool.
+		p.path, p.Note = "", "install shim only, not installed"
 	} else {
 		p.Note = "found, version unknown"
 	}

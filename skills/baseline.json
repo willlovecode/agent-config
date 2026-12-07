@@ -13,7 +13,8 @@
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": false,
       "why": "Test-first loop; fired on 2/2 prompts in both tools, 0/3 negatives. Audits Pass/Pass/Pass."
@@ -26,7 +27,8 @@
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": false,
       "why": "Feedback-loop-first debugging; fired on 2/2 in both tools. Audits Pass/Pass/Pass."
@@ -39,7 +41,8 @@
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Design interview in rounds. Explicit-only so it never starts subagents uninvited."
@@ -52,7 +55,8 @@
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Alias that calls grilling; /grill-me."
@@ -65,7 +69,8 @@
       "commit": "a25cf9ec00e2745d03f8704acf6f6919694ccd9a",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": false,
       "modified": true,
@@ -80,7 +85,8 @@
       "commit": "94f8d9fa21ba659e85cbb8a9b33f6e84883de5ef",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "modified": true,
@@ -94,7 +100,8 @@
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review rendering, data fetching and client bundle changes."
@@ -107,7 +114,8 @@
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review markup and interactions for common accessibility and UX problems."
@@ -120,7 +128,8 @@
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review technical prose, voice and style before publishing."
@@ -133,7 +142,8 @@
       "commit": "4bde3168b43c0655c4d00ea2726e631719908a6d",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Design Python test suites and pick suitable fixtures, mocks and parametrization."
@@ -146,7 +156,8 @@
       "commit": "edfa9901d782c5b8987a8545f160fc2ef1523758",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Find fragile setup, missing assertions and order-dependent tests."
@@ -159,7 +170,8 @@
       "commit": "edfa9901d782c5b8987a8545f160fc2ef1523758",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Write endpoints with correct HTTP semantics, errors and OpenAPI descriptions."
@@ -172,7 +184,8 @@
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review migrations, RLS, indexing and slow queries in PostgreSQL."
@@ -185,7 +198,8 @@
       "commit": "5e30fa5c867ba6777c37e4206babfd08049c396f",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review modules and HCL for consistent naming, structure and resource configuration."
@@ -198,7 +212,8 @@
       "commit": "f50f57905b9fd3dd355330719ddf0687000c9437",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Reproduce UI failures, inspect test flows and capture browser traces."
@@ -211,7 +226,8 @@
       "commit": "470419e16f97e112d01fc32f4898aea1755015d9",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Review a diff for regressions, changed trust boundaries and missing tests."
@@ -224,7 +240,8 @@
       "commit": "1ecea1993b7fce257ffbd686c070948b5e07eda6",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Lead with the next action, number the steps and keep progress visible across turns."
@@ -237,7 +254,8 @@
       "commit": "2e068f735253cce28256744804785f01887d9646",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Get concise answers that preserve commands, paths, numbers and warnings."
@@ -250,7 +268,8 @@
       "commit": "cabe07254cddf16a3a650253f0ba03d543d8a86e",
       "tools": [
         "claude",
-        "codex"
+        "codex",
+        "copilot"
       ],
       "explicit_only": true,
       "why": "Search skills.sh and GitHub for a task and review each skill's source and requirements."

@@ -131,6 +131,8 @@ func ToolLabel(tool string) string {
 		return "Codex"
 	case "gemini":
 		return "Gemini CLI / Antigravity"
+	case "copilot":
+		return "GitHub Copilot CLI"
 	}
 	return tool
 }

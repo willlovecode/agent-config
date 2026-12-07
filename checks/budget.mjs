@@ -88,6 +88,11 @@ function authoredSkills(profile) {
 }
 
 // The instruction files agtk apply writes, as install.SetupInstructionTexts builds them.
+// The git guard as a rule for Copilot CLI; the same text as copilotGuard in internal/install/copilot.go.
+const COPILOT_GUARD = "## Git guard\n" +
+  "Never run `git push`, `git reset --hard` or `git clean` (a dry run such as `git clean -n` is fine). " +
+  "When one of them is needed, say so and let me run it.\n";
+
 function instructionTexts(profile, preset, plans) {
   const parts = [read("base", "AGENTS.md"), read("profiles", profile, "AGENTS.md")]
     .map((p) => p.replace(/^﻿/, "").replace(/[\r\n \t]+$/, ""));
@@ -143,6 +148,12 @@ for (const profile of readdirSync(join(repo, "profiles"))) {
   if (useGemini) {
     const n = tok(texts.gemini);
     rows.push(["instructions (GEMINI.md)", n, lim.instructions]);
+    instructions = Math.max(instructions, n);
+  }
+  if (ans.tools && ans.tools.includes("copilot")) {
+    const guard = items(profile).includes("git-guard") ? `\n${COPILOT_GUARD}` : "";
+    const n = tok(`---\napplyTo: "**"\n---\n${texts.codex}${guard}`);
+    rows.push(["instructions (Copilot)", n, lim.instructions]);
     instructions = Math.max(instructions, n);
   }
   rows.push(

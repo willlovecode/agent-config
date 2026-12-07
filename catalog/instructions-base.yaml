@@ -1,7 +1,7 @@
 id: instructions-base
 kind: instructions
 summary: working agreement (communication, scope, code, secrets, commits)
-tools: [claude_code, codex, gemini]
+tools: [claude_code, codex, gemini, copilot]
 vendored: base/AGENTS.md
 recommend_when: always
 why:

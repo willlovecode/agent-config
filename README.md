@@ -1,6 +1,6 @@
 # agent-config
 
-A portable toolkit for Claude Code, Codex, and Gemini CLI / Antigravity.
+A portable toolkit for Claude Code, Codex, GitHub Copilot CLI, and Gemini CLI / Antigravity.
 See `docs/portable-toolkit-design.md` for the toolkit design.
 
 ## Install agtk

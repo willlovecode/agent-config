@@ -10,7 +10,7 @@ summary: React and Next.js performance patterns
 purpose: Review rendering, data fetching and client bundle changes.
 access: network
 needs: React or Next.js project; the optional SVG recipe can download SVGO via npx.
-tools: [claude_code, codex]
+tools: [claude_code, codex, copilot]
 explicit_only: true
 source:
   repo: vercel-labs/agent-skills

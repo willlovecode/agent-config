@@ -6,7 +6,7 @@ summary: Terraform HCL style and review
 purpose: Review modules and HCL for consistent naming, structure and resource configuration.
 access: local
 needs: Terraform code; applying infrastructure is a separate action.
-tools: [claude_code, codex]
+tools: [claude_code, codex, copilot]
 explicit_only: true
 source:
   repo: hashicorp/agent-skills

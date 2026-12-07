@@ -221,6 +221,9 @@ func configures(tools []string, tool string) bool {
 	if tool == ToolCodex {
 		return len(tools) == 0 || slices.Contains(tools, "codex")
 	}
+	if tool == ToolCopilot {
+		return slices.Contains(tools, "copilot")
+	}
 	return false
 }
 
@@ -356,9 +359,18 @@ func (s *Setup) Agent(name string) (Choice, bool) {
 	if s.Models == nil {
 		return s.Preset.Agent(name)
 	}
+	return s.AgentFor(name, ToolClaude)
+}
+
+// AgentFor is the best confirmed model of the tool for a subagent's task. Plan-only
+// (legacy) routing has no per-tool choice beyond Claude Code's.
+func (s *Setup) AgentFor(name, tool string) (Choice, bool) {
+	if s == nil || s.Models == nil {
+		return Choice{}, false
+	}
 	for _, t := range Tasks {
 		if t.Agent == name {
-			models := s.ranked(t, ToolClaude)
+			models := s.ranked(t, tool)
 			if len(models) > 0 {
 				return s.choice(t, models[0]), true
 			}
