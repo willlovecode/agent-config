@@ -1,0 +1,185 @@
+package terminal
+
+import (
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/willlovecode/agent-config/internal/analyze"
+)
+
+type Options struct {
+	Home       string
+	Documents  string // defaults to Home\Documents
+	WTSettings string // Windows Terminal's settings.json, "" when there is none
+	Out        string
+	Filter     *Filter
+}
+
+type Report struct {
+	Files []string // written, relative to Out with forward slashes, sorted
+	Notes []Note
+}
+
+var (
+	psEditions = []string{"WindowsPowerShell", "PowerShell"} // 5.1, 7
+	psProfiles = []string{"Microsoft.PowerShell_profile.ps1", "profile.ps1"}
+	bashFiles  = []string{".bashrc", ".bash_profile", ".inputrc"}
+)
+
+// fontSources says where a font can be downloaded, by a part of its name.
+var fontSources = []struct{ part, source string }{
+	{"MesloLGS NF", "https://github.com/romkatv/powerlevel10k-media"},
+	{"Nerd Font", "https://github.com/ryanoasis/nerd-fonts"},
+	{"Cascadia", "https://github.com/microsoft/cascadia-code"},
+}
+
+// Capture reads the terminal setup under o.Home and writes the common part to o.Out,
+// each home part next to it with a .home suffix.
+func Capture(o Options) (*Report, error) {
+	if o.Documents == "" {
+		o.Documents = filepath.Join(o.Home, "Documents")
+	}
+	files := map[string]string{}
+	r := &Report{}
+	put := func(rel, common, home string, notes []Note) {
+		if common != "" {
+			files[rel] = common
+		}
+		if home != "" {
+			files[rel+".home"] = home
+		}
+		r.Notes = append(r.Notes, notes...)
+	}
+
+	for _, ed := range psEditions {
+		for _, name := range psProfiles {
+			text, ok, err := readText(filepath.Join(o.Documents, ed, name))
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				rel := "powershell/" + ed + "/" + name
+				common, home, notes := SplitScript(rel, text, PowerShell, o.Filter)
+				put(rel, common, home, notes)
+			}
+		}
+	}
+	for _, name := range bashFiles {
+		text, ok, err := readText(filepath.Join(o.Home, name))
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			rel := "bash/" + name
+			common, home, notes := SplitScript(rel, text, Bash, o.Filter)
+			put(rel, common, home, notes)
+		}
+	}
+	if text, ok, err := readText(filepath.Join(o.Home, ".gitconfig")); err != nil {
+		return nil, err
+	} else if ok {
+		common, home, notes := CaptureGitConfig("git/.gitconfig", text, o.Filter)
+		put("git/.gitconfig", common, home, notes)
+	}
+	if err := captureWT(o, files, r); err != nil {
+		return nil, err
+	}
+
+	for _, rel := range outputs() { // left by an earlier capture, now empty or gone
+		if _, ok := files[rel]; !ok {
+			err := os.Remove(filepath.Join(o.Out, filepath.FromSlash(rel)))
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				return nil, err
+			}
+		}
+	}
+	for rel, text := range files {
+		path := filepath.Join(o.Out, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			return nil, err
+		}
+		r.Files = append(r.Files, rel)
+	}
+	sort.Strings(r.Files)
+	return r, nil
+}
+
+// outputs is every file Capture can write, relative to Out.
+func outputs() []string {
+	rels := []string{"git/.gitconfig", wtFile, wtHomeFile, "fonts.json"}
+	for _, ed := range psEditions {
+		for _, name := range psProfiles {
+			rels = append(rels, "powershell/"+ed+"/"+name)
+		}
+	}
+	for _, name := range bashFiles {
+		rels = append(rels, "bash/"+name)
+	}
+	for _, rel := range rels[:] {
+		if rel != wtFile && rel != wtHomeFile && rel != "fonts.json" {
+			rels = append(rels, rel+".home")
+		}
+	}
+	return rels
+}
+
+func captureWT(o Options, files map[string]string, r *Report) error {
+	if o.WTSettings == "" {
+		return nil
+	}
+	b, err := os.ReadFile(o.WTSettings)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	c, err := CaptureWindowsTerminal(b, o.Filter)
+	if err != nil {
+		return err
+	}
+	if c.Look.Font == "" { // set on the default profile rather than on all profiles
+		if wt, err := analyze.ReadWindowsTerminal(o.WTSettings); err == nil {
+			c.Look.Font = wt.Font
+		}
+	}
+	files[wtFile] = indent(c.Look)
+	if len(c.Home) > 0 {
+		files[wtHomeFile] = indent(c.Home)
+	}
+	r.Notes = append(r.Notes, c.Notes...)
+	if c.Look.Font != "" {
+		source := ""
+		for _, s := range fontSources {
+			if strings.Contains(c.Look.Font, s.part) {
+				source = s.source
+				break
+			}
+		}
+		files["fonts.json"] = indent([]map[string]string{{"name": c.Look.Font, "source": source}})
+	}
+	return nil
+}
+
+func indent(v any) string {
+	b, _ := json.MarshalIndent(v, "", "  ")
+	return string(b) + "\n"
+}
+
+func readText(path string) (string, bool, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return string(b), true, nil
+}

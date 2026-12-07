@@ -26,7 +26,7 @@ import (
 
 var version = "0.1.0-dev" // set by the release build
 
-const usage = `agtk %s: sets up Claude Code, Codex and Gemini CLI / Antigravity.
+const usage = `agtk %s: sets up Claude Code, Codex, Gemini CLI / Antigravity and GitHub Copilot CLI.
 
   agtk [wizard] [--plain]          full-screen setup wizard, one keypress per answer
                                    (--plain, a pipe or a dumb terminal: scrolling prompts)
@@ -41,6 +41,10 @@ const usage = `agtk %s: sets up Claude Code, Codex and Gemini CLI / Antigravity.
                                    collect the kind of work done here (repos, your own commits, tools,
                                    terminal) into analysis.json, then, after asking, let Copilot CLI
                                    (claude-sonnet-5.5, no tools) read it so the wizard can pre-fill answers
+  agtk terminal capture [--out terminal] [--marker REGEXP]...
+                                   copy this machine's Windows Terminal look, PowerShell and Bash
+                                   profiles and git config into a folder; personal lines go to *.home
+                                   files, lines that may hold a secret are left out and listed
   agtk recommend [--profile ...]   catalog recommendations for this machine and the profile's answers
   agtk project add-checks <dir> "<command>" [--timeout 300]
                                    run the project's checks before the agent may stop
@@ -80,6 +84,8 @@ func main() {
 		printScan(scan.Run())
 	case "analyze":
 		err = runAnalyze(args)
+	case "terminal":
+		err = runTerminal(args)
 	case "recommend":
 		err = runRecommend(args)
 	case "project":

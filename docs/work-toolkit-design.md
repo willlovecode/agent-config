@@ -103,22 +103,26 @@ laptop, so `agtk analyze` always asks first.
 
 ## 2. Terminal module
 
-**At home: `agtk terminal capture`.** Reads the current setup into `terminal/` in this
-repo, for review before commit:
+**At home: `agtk terminal capture`.** Built (`internal/terminal`). Reads the current
+setup into `terminal/` in this repo, for review before commit. Each common file may have
+a home part next to it (`*.home`, `windows-terminal.home.json`); `.gitignore` keeps
+those out of git. A rerun writes the same bytes and removes files it no longer writes.
 
 | Source | Stored as | Notes |
 |---|---|---|
-| Windows Terminal `settings.json` | `terminal/windows-terminal.json` | Only `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not machine profile GUIDs or paths |
-| PowerShell profile (`$PROFILE` for 5.1 and 7) | `terminal/powershell/profile.ps1` | Split into `common` and `home-only` parts; `ws.ps1` and other home helpers stay out |
-| Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split |
-| Prompt config (oh-my-posh or starship, whichever is used) | `terminal/prompt/` | Plus the tool's version |
-| Font in use | `terminal/fonts.json` | Name and download source only; no font files in the repo |
-| `~/.gitconfig` | `terminal/gitconfig` | Aliases, diff/merge and core settings only; never `[user]`, credentials or `includeIf` paths |
+| Windows Terminal `settings.json` | `terminal/windows-terminal.json` | agtk's own format: default profile by name, `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not the profile list, GUIDs, `startupActions`, `newTabMenu` or `initialPosition` |
+| PowerShell profiles (5.1 and 7, this host and all hosts) | `terminal/powershell/<WindowsPowerShell\|PowerShell>/<file>` | Split by top-level block: a function, an `if` or a continued command moves whole, with the comment lines above it |
+| Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split; `if/fi`, `case/esac`, `do/done` and braces keep a block together |
+| Prompt config (oh-my-posh or starship) | not built | Neither is used at home |
+| Font in use | `terminal/fonts.json` | Name and download source only (MesloLGS NF, Nerd Fonts, Cascadia known); no font files |
+| `~/.gitconfig` | `terminal/git/.gitconfig` | Known behaviour sections only (core, alias, diff, merge, pull, push, ...); `[user]`, `[credential]`, `[include*]`, `[safe]` and unknown sections are listed and left out; `sshCommand`, `hooksPath` and `askpass` go to the home part |
 
-A personal-data filter runs over everything captured (the same marker list as
-`build-work-kit.ps1`, plus home paths, SSH host names, e-mail addresses, the workspace
-and project names from `projects.md`). Hits are moved to the `home-only` part and
-listed, not silently dropped.
+The personal-data filter matches the home folder (Windows, slash, Git Bash and
+JSON-escaped spellings), the user name, e-mail addresses, the global git name and
+e-mail, and `--marker` regexps (pass the `build-work-kit.ps1` list). Hits move to the
+home part and are listed. A block or line that looks like a secret is stored nowhere
+and listed by file and line only. SSH host names and the `projects.md` names are not
+matched yet; this PC has no `~/.ssh/config`.
 
 **At work: Terminal stage in the wizard, then `agtk apply`.**
 
@@ -194,7 +198,8 @@ context_budget:
 4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill. **Built**; checked
    with a stand-in `copilot`, not yet against the real CLI. Rules on the Review screen
    still open.
-5. `agtk terminal capture` at home, then review what it captured.
+5. `agtk terminal capture` at home, then review what it captured. **Built**; the first
+   capture is in `terminal/`, not committed until reviewed.
 6. Terminal stage and apply, with undo.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
 
