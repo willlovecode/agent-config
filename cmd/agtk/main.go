@@ -37,6 +37,9 @@ const usage = `agtk %s: sets up Claude Code, Codex and Gemini CLI / Antigravity.
   agtk undo                        restore the files the last apply or add-checks changed
   agtk status                      what is installed, and what is left to do
   agtk scan                        show what agtk sees on this machine (never stored)
+  agtk analyze [--root DIR]... [--depth 3] [--days 180] [--out FILE]
+                                   collect the kind of work done here: repos, your own commits,
+                                   tools, terminal; writes analysis.json locally, sends nothing
   agtk recommend [--profile ...]   catalog recommendations for this machine and the profile's answers
   agtk project add-checks <dir> "<command>" [--timeout 300]
                                    run the project's checks before the agent may stop
@@ -74,6 +77,8 @@ func main() {
 		err = runStatus()
 	case "scan":
 		printScan(scan.Run())
+	case "analyze":
+		err = runAnalyze(args)
 	case "recommend":
 		err = runRecommend(args)
 	case "project":

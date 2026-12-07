@@ -177,8 +177,9 @@ context_budget:
 
 ## Build order
 
-1. Per-profile budgets (small, unblocks writing a longer work AGENTS.md).
-2. `agtk analyze` step 1 (facts) with tests on fixture repos.
+1. Per-profile budgets (small, unblocks writing a longer work AGENTS.md). **Built.**
+2. `agtk analyze` step 1 (facts) with tests on fixture repos. **Built** (`internal/analyze`,
+   `agtk analyze`); on the home PC: 41 repos in about 4 seconds.
 3. Copilot CLI target: instructions, agents, skills, settings.
 4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill.
 5. `agtk terminal capture` at home, then review what it captured.

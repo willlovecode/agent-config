@@ -59,8 +59,21 @@ func programs() []*Program {
 // Run discovers programs and asks the detected commands for their versions.
 func Run() *Result {
 	r := Discover()
+	probeAll(r.Programs)
+	return r
+}
+
+// Look finds each program on PATH and asks the ones found for their versions.
+func Look(ps []*Program) {
+	for _, p := range ps {
+		locate(p)
+	}
+	probeAll(ps)
+}
+
+func probeAll(ps []*Program) {
 	var wg sync.WaitGroup
-	for _, p := range r.Programs {
+	for _, p := range ps {
 		if !p.Available() {
 			continue
 		}
@@ -68,7 +81,6 @@ func Run() *Result {
 		go func() { defer wg.Done(); probe(p) }()
 	}
 	wg.Wait()
-	return r
 }
 
 // Discover inspects the machine without starting any of the detected programs.
