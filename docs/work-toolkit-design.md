@@ -1,0 +1,196 @@
+# agtk work toolkit: design
+
+Status: draft, 2026-12-07. Nothing here is built yet.
+
+The work laptop has a Copilot license with a large token budget and several agents.
+The goal is one run of agtk that makes it feel like the home PC: the same terminal
+look and shells, the same agent rules and roles, tuned to the work actually done
+there. Three additions to agtk do that:
+
+1. `agtk analyze`: find out what kind of work the machine is used for, using
+   Copilot CLI with Claude Sonnet 5.5 at high effort, before the wizard asks anything.
+2. A terminal module: Windows Terminal, PowerShell and Git Bash profiles, prompt and
+   fonts, captured at home and applied at work.
+3. Copilot CLI as a fourth target tool, next to Claude Code, Codex and Gemini.
+
+Plus one change to the checks: per-profile budgets, with up to 5,000 tokens of
+always-loaded instructions for the work profile.
+
+Everything in `docs/portable-toolkit-design.md` still holds: no personal data in the
+work profile, tiers A/B/C when the machine is locked down, the work zip for machines
+that can't clone this repo, and the company policy in `docs/wizard-design.md`.
+
+## Flow on the work laptop
+
+```
+agtk analyze          ->  %APPDATA%\agtk\analysis.json  (facts + Copilot's reading)
+agtk wizard           ->  answers pre-filled from analysis.json, you confirm or change
+  Terminal stage      ->  new: profiles, prompt, fonts, default shell
+  Models stage        ->  Copilot CLI offered and pre-selected when found on PATH
+agtk apply            ->  writes files with backups; agtk undo restores them
+```
+
+`agtk wizard` runs `analyze` first when no `analysis.json` exists or it is older than
+30 days, and says so on the System screen. Skipping analysis falls back to today's
+questions with no pre-fill.
+
+## 1. agtk analyze
+
+Two steps, so the expensive one stays small.
+
+**Step 1, facts (local, no model, seconds).** Plain Go, read-only:
+
+- Code folders: the usual roots (`~\Code`, `~\source\repos`, `~\IdeaProjects`,
+  `~\git`, plus any given with `--root`). For each git repo: languages by file count,
+  build files (`pom.xml`, `build.gradle*`, `package.json`, `*.csproj`,
+  `pyproject.toml`, `Dockerfile`, Helm/k8s, Terraform), test frameworks, CI files.
+- Your own commits in the last 180 days (author = `git config user.email` of that
+  repo): which file types and folders change, commit count per repo, words in
+  messages (fix, migrate, test, refactor, review).
+- Installed tools: JDKs and their versions, Maven/Gradle, Node, Python, .NET, Docker,
+  kubectl, az/aws/gcloud, IDEs, the shells present, Copilot CLI, Claude Code, Codex.
+- Terminal state: Windows Terminal installed or not, current default profile,
+  PowerShell 5.1 vs 7, Git Bash, WSL distributions.
+
+Output: `facts` in `analysis.json`. No file contents leave the machine in this step.
+
+**Step 2, reading (Copilot CLI, fixed model).** agtk calls Copilot CLI in prompt mode
+with the facts and a JSON schema, and lets it open a few files per repo to confirm
+(README, build files, a sample of the most-changed source files):
+
+```
+copilot -p "<prompt with facts and schema>" --model <Claude Sonnet 5.5 id> <read-only tool flags>
+```
+
+- Model: always Claude Sonnet 5.5 at high effort, no choice in the wizard.
+  `--model` fails when the model is not available on the account; agtk then reports
+  that and continues with facts only. It never falls back to another model silently.
+- Effort: the Copilot docs read so far show `--model` but no effort flag. When
+  building, find how Copilot CLI sets reasoning effort (flag, settings key or model
+  variant). If none exists, record "effort: model default" in `analysis.json`.
+- Tools: read and search only; no shell, no writes, no web. Exact flags to be checked
+  against the installed Copilot CLI version.
+- Runs from a temp folder, with each repo given as a path argument.
+
+Copilot's answer must match the schema, or agtk retries once and then keeps facts
+only. Schema (stored as `internal/analyze/schema.json`):
+
+```jsonc
+{
+  "work":       ["legacy_migration", "testing", ...],   // wizard "work" values
+  "stacks":     ["java", ...],                          // wizard "stacks" values
+  "frameworks": ["spring_boot", ...],                   // wizard "frameworks" values
+  "evidence":   { "<value>": "one line: why, which repo or file" },
+  "terminal":   { "default_shell": "pwsh|powershell|bash|wsl", "notes": "..." },
+  "packs":      ["core", "java", ...],                  // suggested packs
+  "rules":      ["short rule the work AGENTS.md should carry", ...]
+}
+```
+
+The wizard shows `evidence` in each option's detail, so a pre-selected choice says why
+it was chosen. Suggested `rules` appear on the Review screen as an editable list for
+the work overlay; none is applied without being confirmed there.
+
+Data note: step 2 sends file excerpts to Copilot, the company's licensed service. That
+is the same path as any Copilot session, but it is still code leaving the laptop. The
+Company profile asks once before step 2 runs, and `--facts-only` skips it.
+
+## 2. Terminal module
+
+**At home: `agtk terminal capture`.** Reads the current setup into `terminal/` in this
+repo, for review before commit:
+
+| Source | Stored as | Notes |
+|---|---|---|
+| Windows Terminal `settings.json` | `terminal/windows-terminal.json` | Only `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not machine profile GUIDs or paths |
+| PowerShell profile (`$PROFILE` for 5.1 and 7) | `terminal/powershell/profile.ps1` | Split into `common` and `home-only` parts; `ws.ps1` and other home helpers stay out |
+| Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split |
+| Prompt config (oh-my-posh or starship, whichever is used) | `terminal/prompt/` | Plus the tool's version |
+| Font in use | `terminal/fonts.json` | Name and download source only; no font files in the repo |
+| `~/.gitconfig` | `terminal/gitconfig` | Aliases, diff/merge and core settings only; never `[user]`, credentials or `includeIf` paths |
+
+A personal-data filter runs over everything captured (the same marker list as
+`build-work-kit.ps1`, plus home paths, SSH host names, e-mail addresses, the workspace
+and project names from `projects.md`). Hits are moved to the `home-only` part and
+listed, not silently dropped.
+
+**At work: Terminal stage in the wizard, then `agtk apply`.**
+
+- Windows Terminal: merge, never replace. Keep the machine's own profiles (WSL,
+  Azure, company ones); add the color schemes, actions and defaults; set the default
+  profile to the shell chosen in the wizard.
+- PowerShell and Git Bash: append one line to each existing profile that sources the
+  agtk-managed file (`~\.agtk\terminal\...`), so the company's profile stays intact
+  and undo removes one line.
+- Prompt tool and font: install per user (winget `--scope user`, or the release zip;
+  fonts into the per-user fonts folder), no admin. If installs are blocked, the
+  terminal still gets colors and keybindings and the done screen lists what was
+  skipped.
+- Default shell: also decides the shell rule in the work AGENTS.md (which shell
+  commands for you to run are written in), replacing the home rule "Git Bash only".
+
+Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
+`terminal/` common parts inside the work zip.
+
+## 3. Copilot CLI as a target tool
+
+New `copilot` option in the Models stage, pre-selected when `copilot` is on PATH. What
+agtk writes, all user-level:
+
+| Piece | Location |
+|---|---|
+| Base + work rules | `~/.copilot/instructions/agtk.instructions.md` |
+| Subagents (scout, implement, review, mechanic) | `~/.copilot/agents/*` |
+| Skills from the chosen packs | `~/.copilot/skills/` |
+| Git guard and Stop checks | `~/.copilot/hooks` (format to be checked; until then Tier B behaviour: guard as a rule) |
+| Settings (model defaults) | `~/.copilot/settings.json`, merged |
+
+Model routing for the work profile, all through the Copilot plan:
+
+| Task | Copilot model |
+|---|---|
+| Analysis (`agtk analyze`) | Claude Sonnet 5.5, high (fixed) |
+| Everyday work, implementation | Claude Sonnet 5.5, high |
+| Hard design, debugging, review | Claude Opus 5.5, medium |
+| Finding code, mechanical edits | Claude Haiku 5.5, medium |
+
+Exact Copilot model IDs are read from the installed CLI on day one and confirmed in the
+wizard, as for any plan today. Claude Code and Codex on the work laptop keep the
+gateway mapping from the portable-toolkit design if they are present at all.
+
+## 4. Budgets per profile
+
+`check.Budget` becomes per profile, read from `profiles/<name>/profile.json`:
+
+```json
+"budget": { "instructions": 5000 }
+```
+
+- work: instructions up to 5,000 tokens; skill and subagent budgets unchanged
+  (15 skills, 1,500 tokens of descriptions, 400 tokens of subagent descriptions).
+- home and cloud: unchanged at 1,500.
+- `agtk check` and the wizard's usage line (`internal/wizard/wizard.go:262`) use the
+  active profile's numbers. The check still fails above budget; the point is a larger
+  ceiling, not none, because very long instruction files are followed less reliably.
+
+## Build order
+
+1. Per-profile budgets (small, unblocks writing a longer work AGENTS.md).
+2. `agtk analyze` step 1 (facts) with tests on fixture repos.
+3. Copilot CLI target: instructions, agents, skills, settings.
+4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill.
+5. `agtk terminal capture` at home, then review what it captured.
+6. Terminal stage and apply, with undo.
+7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
+
+Each step ends with `agtk check` and the Go tests green.
+
+## Open questions (defaults if unanswered)
+
+- Copilot in VS Code too, or only the CLI? Default: CLI only; VS Code reads
+  repo-level files, which stay the projects' business.
+- Which repos may `analyze` read at work? Default: every git repo under the roots,
+  with a list to untick on the System screen before step 2.
+- Prompt tool at home: whichever `capture` finds; if none, no prompt tool is added.
+- Should the analysis rerun on a schedule? Default: no; rerun with `agtk analyze`
+  when the work changes.
