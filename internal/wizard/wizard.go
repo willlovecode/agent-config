@@ -8,7 +8,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"time"
 
+	"github.com/willlovecode/agent-config/internal/analyze"
 	"github.com/willlovecode/agent-config/internal/catalog"
 	"github.com/willlovecode/agent-config/internal/policy"
 	"github.com/willlovecode/agent-config/internal/profile"
@@ -64,6 +66,7 @@ type Wizard struct {
 	legacyRouting bool
 	loadedModels  []routing.Model
 	contextBudget *profile.Limits // from a loaded profile; the wizard asks no question for it
+	reading       *analyze.Reading
 }
 
 func New(cat *catalog.Catalog, assets fs.FS, s *scan.Result) *Wizard {
@@ -74,10 +77,45 @@ func New(cat *catalog.Catalog, assets fs.FS, s *scan.Result) *Wizard {
 
 func (w *Wizard) SetScan(s *scan.Result) {
 	w.Scan = s
+	w.defaults()
+}
+
+// SetAnalysis lets a model's reading of `agtk analyze` facts pre-fill the work, stack and
+// framework questions. A missing, unread or expired analysis changes nothing.
+func (w *Wizard) SetAnalysis(a *analyze.Analysis) {
+	if a == nil || a.Reading == nil || time.Since(a.Created) > analyze.MaxAge {
+		return
+	}
+	w.reading = a.Reading
+	w.defaults()
+}
+
+func (w *Wizard) defaults() {
 	for _, q := range questions {
 		if !w.answered[q.ID] {
 			w.values[q.ID] = q.def(w)
 		}
+	}
+}
+
+// fromAnalysis is the reading's answer to a question when it has one, else def.
+func fromAnalysis(id string, def func(*Wizard) []string) func(*Wizard) []string {
+	return func(w *Wizard) []string {
+		if w.reading != nil {
+			var v []string
+			switch id {
+			case "work":
+				v = w.reading.Work
+			case "stacks":
+				v = w.reading.Stacks
+			case "frameworks":
+				v = w.reading.Frameworks
+			}
+			if len(v) > 0 {
+				return append([]string(nil), v...)
+			}
+		}
+		return def(w)
 	}
 }
 
@@ -184,6 +222,11 @@ func (w *Wizard) Note(q *Question, o Option) string {
 			return "PATH not checked"
 		}
 		return "install later"
+	}
+	if w.reading != nil && (q.ID == "work" || q.ID == "stacks" || q.ID == "frameworks") {
+		if why := w.reading.Evidence[o.Value]; why != "" {
+			return "analysis: " + why
+		}
 	}
 	return o.Note
 }
@@ -325,6 +368,13 @@ func (w *Wizard) Load(p *profile.Profile) error {
 		if v != nil {
 			w.values[id] = v
 		}
+	}
+	// The file answered these, so neither a later scan nor an analysis replaces them.
+	if a.Work != nil {
+		w.answered["work"] = true
+	}
+	if a.Stacks != nil {
+		w.answered["stacks"], w.answered["frameworks"] = true, true
 	}
 	if p.Items == nil {
 		return nil // keep the recommendations

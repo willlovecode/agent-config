@@ -5,9 +5,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/willlovecode/agent-config/internal/analyze"
 	"github.com/willlovecode/agent-config/internal/catalog"
 	"github.com/willlovecode/agent-config/internal/install"
 	"github.com/willlovecode/agent-config/internal/policy"
@@ -491,6 +493,45 @@ func mustYAML(t *testing.T, v any) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+func readingAnalysis(age time.Duration) *analyze.Analysis {
+	return &analyze.Analysis{Created: time.Now().Add(-age), Reading: &analyze.Reading{
+		Work: []string{"legacy_migration", "testing"}, Stacks: []string{"java"}, Frameworks: []string{"spring"},
+		Evidence: map[string]string{"legacy_migration": "billing: 12 of 40 commits migrate"},
+	}}
+}
+
+func TestAnalysisPrefillsWorkStacksAndFrameworks(t *testing.T) {
+	w := newWizard(t)
+	w.SetAnalysis(readingAnalysis(24 * time.Hour))
+	w.SetScan(fakeScan()) // the system check runs after the analysis is loaded
+	for id, want := range map[string]string{"work": "legacy_migration,testing", "stacks": "java", "frameworks": "spring"} {
+		if got := strings.Join(w.Values(id), ","); got != want {
+			t.Errorf("%s = %s, want %s", id, got, want)
+		}
+	}
+	work := w.Questions(StageWork)[0]
+	for _, o := range work.Options {
+		if o.Value == "legacy_migration" && !strings.Contains(w.Note(work, o), "12 of 40 commits migrate") {
+			t.Errorf("note %q should give the analysis evidence", w.Note(work, o))
+		}
+	}
+
+	stale := newWizard(t)
+	stale.SetAnalysis(readingAnalysis(40 * 24 * time.Hour))
+	if got := strings.Join(stale.Values("work"), ","); got != "greenfield" {
+		t.Errorf("an analysis older than 30 days must be ignored: work = %s", got)
+	}
+
+	loaded := newWizard(t)
+	if err := loaded.Load(&profile.Profile{Answers: profile.Answers{Use: "personal", Tools: []string{"codex"}, Work: []string{"docs"}}}); err != nil {
+		t.Fatal(err)
+	}
+	loaded.SetAnalysis(readingAnalysis(time.Hour))
+	if got := strings.Join(loaded.Values("work"), ","); got != "docs" {
+		t.Errorf("a loaded profile's answers win over the analysis: work = %s", got)
+	}
 }
 
 func TestToolsQuestionOffersCopilot(t *testing.T) {

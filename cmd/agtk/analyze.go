@@ -1,14 +1,18 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/willlovecode/agent-config/internal/analyze"
+	"github.com/willlovecode/agent-config/internal/scan"
+	"github.com/willlovecode/agent-config/internal/wizard"
 )
 
 type rootList []string
@@ -23,6 +27,9 @@ func runAnalyze(args []string) error {
 	depth := fs.Int("depth", 3, "folders below a root to look for repos")
 	days := fs.Int("days", 180, "count your own commits from this many days back")
 	out := fs.String("out", "", "where to write the facts (default: analysis.json in agtk's config folder)")
+	factsOnly := fs.Bool("facts-only", false, "collect the facts and send nothing to Copilot")
+	yes := fs.Bool("yes", false, "send the facts to Copilot without asking")
+	model := fs.String("model", analyze.DefaultModel, "the Copilot model that reads the facts")
 	fs.Parse(args)
 	if len(roots) == 0 {
 		roots = analyze.DefaultRoots(home())
@@ -40,7 +47,55 @@ func runAnalyze(args []string) error {
 		return err
 	}
 	printAnalysis(os.Stdout, a)
-	fmt.Printf("\nWrote %s. Nothing was sent anywhere; read it before letting a model see it.\n", path)
+	fmt.Printf("\nWrote %s. Nothing was sent anywhere yet.\n", path)
+	if *factsOnly {
+		return nil
+	}
+	return readFacts(a, path, *model, *yes)
+}
+
+// readFacts lets Copilot CLI read the facts, after showing what it would get.
+func readFacts(a *analyze.Analysis, path, model string, yes bool) error {
+	copilot := &scan.Program{Name: "copilot", Args: []string{"--version"}}
+	scan.Look([]*scan.Program{copilot})
+	if !copilot.Available() {
+		fmt.Println("Copilot CLI is not installed, so nothing is sent; the wizard asks without pre-filled answers.")
+		return nil
+	}
+	excerpts := analyze.SelectExcerpts(a, 8, 2000, 40000)
+	fmt.Printf("\nNext: Copilot CLI (%s, no tools) reads the facts above without local paths, and the start of %d files:\n", model, len(excerpts))
+	for _, e := range excerpts {
+		fmt.Printf("  %s/%s\n", e.Repo, e.File)
+	}
+	if !yes {
+		if st, err := os.Stdin.Stat(); err != nil || st.Mode()&os.ModeCharDevice == 0 {
+			fmt.Println("Not asked in a terminal, so nothing is sent. Run again with --yes to send.")
+			return nil
+		}
+		fmt.Print("Send this to Copilot? [y/N] ")
+		var answer string
+		fmt.Scanln(&answer)
+		if !strings.EqualFold(strings.TrimSpace(answer), "y") {
+			fmt.Println("Nothing sent.")
+			return nil
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	r, err := analyze.ReadWithCopilot(ctx, a, analyze.ReadOptions{Model: model, Choices: wizard.AnalysisChoices(), Excerpts: excerpts})
+	if err != nil {
+		return fmt.Errorf("Copilot did not read the facts (they stay saved): %w", err)
+	}
+	a.Reading = r
+	if err := a.Save(path); err != nil {
+		return err
+	}
+	fmt.Printf("\nCopilot's reading (%s):\n  Work:       %s\n  Stacks:     %s\n  Frameworks: %s\n",
+		r.Model, strings.Join(r.Work, ", "), strings.Join(r.Stacks, ", "), strings.Join(r.Frameworks, ", "))
+	for _, rule := range r.Rules {
+		fmt.Printf("  Suggested rule: %s\n", rule)
+	}
+	fmt.Println("The wizard pre-fills these answers for the next 30 days; you confirm or change them there.")
 	return nil
 }
 

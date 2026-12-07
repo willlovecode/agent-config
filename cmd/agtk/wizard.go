@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	agentconfig "github.com/willlovecode/agent-config"
+	"github.com/willlovecode/agent-config/internal/analyze"
 	"github.com/willlovecode/agent-config/internal/catalog"
 	"github.com/willlovecode/agent-config/internal/install"
 	"github.com/willlovecode/agent-config/internal/plain"
@@ -66,6 +67,11 @@ func wizardMain(args []string, in, out *os.File) error {
 	newWizard := func() *wizard.Wizard {
 		w := wizard.New(cat, agentconfig.Assets, &scan.Result{})
 		w.Project = projectDir
+		if path, err := analyze.Path(); err == nil {
+			if a, err := analyze.Load(path); err == nil {
+				w.SetAnalysis(a) // ignored when unread or older than 30 days
+			}
+		}
 		return w
 	}
 	h := home()

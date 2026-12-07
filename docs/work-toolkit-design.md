@@ -30,9 +30,9 @@ agtk wizard           ->  answers pre-filled from analysis.json, you confirm or 
 agtk apply            ->  writes files with backups; agtk undo restores them
 ```
 
-`agtk wizard` runs `analyze` first when no `analysis.json` exists or it is older than
-30 days, and says so on the System screen. Skipping analysis falls back to today's
-questions with no pre-fill.
+`agtk wizard` reads `analysis.json` when it holds a model's reading no older than 30
+days. It does not run `analyze` itself, so the wizard never spends Copilot usage
+unasked. Without a reading the wizard asks today's questions with no pre-fill.
 
 ## 1. agtk analyze
 
@@ -54,26 +54,30 @@ Two steps, so the expensive one stays small.
 
 Output: `facts` in `analysis.json`. No file contents leave the machine in this step.
 
-**Step 2, reading (Copilot CLI, fixed model).** agtk calls Copilot CLI in prompt mode
-with the facts and a JSON schema, and lets it open a few files per repo to confirm
-(README, build files, a sample of the most-changed source files):
+**Step 2, reading (Copilot CLI, fixed model).** Built (`internal/analyze/read.go`). After
+showing what would be sent and asking y/N (`--yes` skips the question, `--facts-only`
+skips the step; outside a terminal nothing is sent without `--yes`), agtk pipes one
+prompt into Copilot CLI:
 
 ```
-copilot -p "<prompt with facts and schema>" --model <Claude Sonnet 5.5 id> <read-only tool flags>
+copilot --model claude-sonnet-5.5 --silent --available-tools=   < prompt on stdin
 ```
 
-- Model: always Claude Sonnet 5.5 at high effort, no choice in the wizard.
-  `--model` fails when the model is not available on the account; agtk then reports
-  that and continues with facts only. It never falls back to another model silently.
-- Effort: the Copilot docs read so far show `--model` but no effort flag. When
-  building, find how Copilot CLI sets reasoning effort (flag, settings key or model
-  variant). If none exists, record "effort: model default" in `analysis.json`.
-- Tools: read and search only; no shell, no writes, no web. Exact flags to be checked
-  against the installed Copilot CLI version.
-- Runs from a temp folder, with each repo given as a path argument.
+- Model: always `claude-sonnet-5.5` (`--model` overrides, for a different ID spelling).
+  A failed run, such as a model the account lacks, is reported and not retried with
+  this or any other model; the facts stay saved.
+- Effort: Copilot CLI documents no effort flag or settings key, so the run uses the
+  model's default and `analysis.json` records "model default".
+- Tools: none (`--available-tools=`). Instead of letting the model open files, agtk
+  picks the excerpts itself: README and root build files of the 8 repos with the most
+  own commits, 2,000 bytes a file, 40,000 in all, lines that look like credentials
+  removed. The prompt carries repo names, never local paths. Stdin, not `-p`, because
+  the prompt (about 40 KB on the home PC) is longer than a Windows command line.
+- Runs from the temp folder.
 
-Copilot's answer must match the schema, or agtk retries once and then keeps facts
-only. Schema (stored as `internal/analyze/schema.json`):
+Copilot's answer must be one JSON object (fenced is fine), or agtk retries once, saying
+what was wrong, and then keeps facts only. Values outside the wizard's options are
+dropped. Shape:
 
 ```jsonc
 {
@@ -87,13 +91,15 @@ only. Schema (stored as `internal/analyze/schema.json`):
 }
 ```
 
-The wizard shows `evidence` in each option's detail, so a pre-selected choice says why
-it was chosen. Suggested `rules` appear on the Review screen as an editable list for
-the work overlay; none is applied without being confirmed there.
+The wizard pre-selects `work`, `stacks` and `frameworks` from the reading and shows the
+`evidence` as the option's note ("analysis: ..."), so a pre-selected choice says why. A
+loaded profile's own answers win. Suggested `rules` are only printed by `agtk analyze`
+for now; an editable list on the Review screen is still to build, and none is applied
+unconfirmed.
 
-Data note: step 2 sends file excerpts to Copilot, the company's licensed service. That
-is the same path as any Copilot session, but it is still code leaving the laptop. The
-Company profile asks once before step 2 runs, and `--facts-only` skips it.
+Data note: step 2 sends facts and file excerpts to Copilot, the company's licensed
+service. That is the same path as any Copilot session, but it is still code leaving the
+laptop, so `agtk analyze` always asks first.
 
 ## 2. Terminal module
 
@@ -185,7 +191,9 @@ context_budget:
    `agtk analyze`); on the home PC: 41 repos in about 4 seconds.
 3. Copilot CLI target: instructions, agents, skills. **Built**; the work profile now
    includes `copilot`.
-4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill.
+4. `agtk analyze` step 2 via Copilot, wired into the wizard pre-fill. **Built**; checked
+   with a stand-in `copilot`, not yet against the real CLI. Rules on the Review screen
+   still open.
 5. `agtk terminal capture` at home, then review what it captured.
 6. Terminal stage and apply, with undo.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.

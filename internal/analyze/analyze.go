@@ -2,6 +2,7 @@ package analyze
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,6 +22,23 @@ type Analysis struct {
 	Repos    []Repo    `json:"repos"`
 	Tools    []Tool    `json:"tools"`
 	Terminal Terminal  `json:"terminal"`
+	Reading  *Reading  `json:"reading,omitempty"` // nil until a model has read the facts
+}
+
+// MaxAge is how long an analysis pre-fills the wizard; work changes, so it expires.
+const MaxAge = 30 * 24 * time.Hour
+
+// Load reads analysis.json.
+func Load(path string) (*Analysis, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	a := &Analysis{}
+	if err := json.Unmarshal(b, a); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return a, nil
 }
 
 type Tool struct {

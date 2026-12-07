@@ -28,7 +28,7 @@ var questions = []*Question{
 		{Value: "data", Label: "Data analysis", Group: "Data and research", Detail: "Explore datasets, queries, schemas and migrations."},
 		{Value: "ml", Label: "Machine learning", Group: "Data and research", Detail: "Build models, run experiments and work in notebooks."},
 		{Value: "ops", Label: "Infrastructure", Group: "Operations", Detail: "Maintain infrastructure, automation and CI."},
-	}, def: fixed("greenfield")},
+	}, def: fromAnalysis("work", fixed("greenfield"))},
 	{ID: "stacks", Stage: StageWork, Prompt: "Which languages and runtimes?", Multi: true, Options: []Option{
 		{Value: "python", Label: "Python", Group: "Application", Detail: "Services, scripts, testing and data workflows."},
 		{Value: "javascript", Label: "JavaScript / TypeScript", Group: "Web", Detail: "Browser applications, Node.js services and web tooling."},
@@ -46,7 +46,7 @@ var questions = []*Question{
 		{Value: "swift", Label: "Swift", Group: "Mobile", Detail: "Apple platform apps and Swift packages."},
 		{Value: "dart", Label: "Dart", Group: "Mobile", Detail: "Flutter applications and Dart packages."},
 		{Value: "r", Label: "R", Group: "Data", Detail: "Statistical analysis, visualization and reporting."},
-	}, def: func(w *Wizard) []string {
+	}, def: fromAnalysis("stacks", func(w *Wizard) []string {
 		var out []string
 		for fact, stack := range map[string]string{"python": "python", "jdk": "java", "go": "go", "node": "javascript"} {
 			if w.Scan.Find(fact) != nil {
@@ -55,7 +55,7 @@ var questions = []*Question{
 		}
 		sort.Strings(out)
 		return out
-	}},
+	})},
 	{ID: "frameworks", Stage: StageWork, Prompt: "Which frameworks and platforms?", Multi: true, Options: []Option{
 		{Value: "react", Label: "React", Group: "Frontend", Detail: "Component-based web interfaces."},
 		{Value: "nextjs", Label: "Next.js", Group: "Frontend", Detail: "React apps with server rendering and routing."},
@@ -80,7 +80,7 @@ var questions = []*Question{
 		{Value: "kubernetes", Label: "Kubernetes", Group: "Infrastructure and CI", Detail: "Deploy and operate containers in clusters."},
 		{Value: "terraform", Label: "Terraform", Group: "Infrastructure and CI", Detail: "Provision and review infrastructure as code."},
 		{Value: "github_actions", Label: "GitHub Actions", Group: "Infrastructure and CI", Detail: "Automate builds, tests and releases."},
-	}, def: fixed()},
+	}, def: fromAnalysis("frameworks", fixed())},
 	{ID: "tools", Stage: StageModels, Prompt: "Which agent tools will you configure?", Multi: true,
 		Options: []Option{
 			{Value: "claude_code", Label: "Claude Code", Detail: "Prepare Claude Code's instructions, skills and settings.\nInstall guide: https://code.claude.com/docs/en/setup"},
@@ -103,6 +103,19 @@ var questions = []*Question{
 }
 
 func fixed(v ...string) func(*Wizard) []string { return func(*Wizard) []string { return v } }
+
+// AnalysisChoices are the values a model may answer for the questions an analysis pre-fills.
+func AnalysisChoices() map[string][]string {
+	out := map[string][]string{}
+	for _, q := range questions {
+		if q.ID == "work" || q.ID == "stacks" || q.ID == "frameworks" {
+			for _, o := range q.Options {
+				out[q.ID] = append(out[q.ID], o.Value)
+			}
+		}
+	}
+	return out
+}
 
 func routingOptions() []Option {
 	return []Option{
