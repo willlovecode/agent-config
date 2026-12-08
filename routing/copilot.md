@@ -99,6 +99,15 @@ copilot config footer.showAiUsed true
   backup, or set the same values in
   `/subagents`. If that does not list the custom agents, put `model:` into each
   `%USERPROFILE%\.copilot\agents\<name>.agent.md` instead; effort then cannot be set.
+- The default model for new sessions is set with `/model --global gpt-6.2-sol` (pick the
+  effort with the arrow keys). On Copilot CLI 1.0.122 `copilot config model` did not change
+  it (work laptop, 2026-12-08).
+- To skip approval prompts but keep the dangerous commands blocked (Copilot has no git
+  guard hook), start it as `copilot --allow-all-tools --deny-tool "shell(git push:*)"
+  --deny-tool "shell(git reset --hard:*)" --deny-tool "shell(git clean:*)" --deny-tool
+  "shell(rm -rf:*)"`, for example as an alias in `~/.bashrc`. A deny rule wins over the
+  allow. The footer still reads "Manual Approval" because paths and URLs are not
+  allowed; shell commands run without a prompt (tested 2026-12-08).
 - `fusionTier max` sets the tier for when you pick Fusion with `/model`; `model` keeps
   GPT-6.2 Sol as the default (inferred from the source, not tested).
 - Leave `contextTier` unset: `long_context` doubles the price above 272K tokens.
