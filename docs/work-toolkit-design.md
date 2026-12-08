@@ -113,7 +113,7 @@ those out of git. A rerun writes the same bytes and removes files it no longer w
 | Windows Terminal `settings.json` | `terminal/windows-terminal.json` | agtk's own format: default profile by name, `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not the profile list, GUIDs, `startupActions`, `newTabMenu` or `initialPosition` |
 | PowerShell profiles (5.1 and 7, this host and all hosts) | `terminal/powershell/<WindowsPowerShell\|PowerShell>/<file>` | Split by top-level block: a function, an `if` or a continued command moves whole, with the comment lines above it |
 | Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split; `if/fi`, `case/esac`, `do/done` and braces keep a block together |
-| Prompt config (oh-my-posh or starship) | not built | Neither is used at home |
+| zsh in WSL Ubuntu (`.zshrc`, prompt theme, plugin list) | not built | zsh is the login shell there, but the WSL home holds no zsh config since 2026-11-13; nothing to capture until one exists again. No oh-my-posh or starship on Windows |
 | Font in use | `terminal/fonts.json` | Name and download source only (MesloLGS NF, Nerd Fonts, Cascadia known); no font files |
 | `~/.gitconfig` | `terminal/git/.gitconfig` | Known behaviour sections only (core, alias, diff, merge, pull, push, ...); `[user]`, `[credential]`, `[include*]`, `[safe]` and unknown sections are listed and left out; `sshCommand`, `hooksPath` and `askpass` go to the home part |
 
@@ -121,8 +121,8 @@ The personal-data filter matches the home folder (Windows, slash, Git Bash and
 JSON-escaped spellings), the user name, e-mail addresses, the global git name and
 e-mail, and `--marker` regexps (pass the `build-work-kit.ps1` list). Hits move to the
 home part and are listed. A block or line that looks like a secret is stored nowhere
-and listed by file and line only. SSH host names and the `projects.md` names are not
-matched yet; this PC has no `~/.ssh/config`.
+and listed by file and line only. SSH config and the home projects are not captured
+at all, since the work laptop does not need them.
 
 **At work: Terminal stage in the wizard, then `agtk apply`.**
 
