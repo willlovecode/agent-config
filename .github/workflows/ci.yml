@@ -35,6 +35,9 @@ jobs:
             New-Item -ItemType Directory -Force $fake | Out-Null
             $env:USERPROFILE = $fake
             $env:HOME = $fake
+            # the work profile's terminal step edits Windows Terminal settings there
+            $env:LOCALAPPDATA = Join-Path $fake "AppData/Local"
+            $env:APPDATA = Join-Path $fake "AppData/Roaming"
             & $env:AGTK_BINARY apply --profile "profiles/$p" --tier A --skip-tools
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $env:AGTK_BINARY undo
@@ -45,6 +48,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5   # the work kit carries agtk.exe
+        with:
+          go-version-file: go.mod
       - name: Context budget per profile
         run: node checks/budget.mjs
       - name: Hook tests
@@ -64,6 +70,9 @@ jobs:
       - name: Build work kit
         shell: powershell
         run: .\bootstrap\build-work-kit.ps1
+      - name: Work kit applies and undoes (fake home)
+        shell: powershell
+        run: .\bootstrap\test-work-kit.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: agent-kit-work

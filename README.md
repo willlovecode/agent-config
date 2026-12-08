@@ -229,8 +229,11 @@ own `.agent-config-pin`; it strips `allowed-tools` from every skill and makes
 - `scripts/trending.mjs` lists fast-growing GitHub repos beyond the 14 on github.com/trending
   (trending slices by language plus the Search API through `gh`); see the header for options.
 - `bootstrap/build-work-kit.ps1` builds `dist/agent-kit-work.zip` for a work machine
-  that can't clone this repo; it fails if a personal marker is in the kit. CI builds
-  it as an artifact.
+  that can't clone this repo: agtk.exe (windows/amd64) with the work profile, plus the
+  `install.ps1` fallback and `terminal/` to copy by hand where the exe is blocked. It fails
+  if a personal marker is in the kit or in a source agtk.exe embeds. CI builds it as an
+  artifact, after `bootstrap/test-work-kit.ps1` installs the work profile from the zip into
+  a scratch home and undoes it.
 - `checks/budget.mjs` (always-loaded tokens per profile against the budgets),
   `checks/test-hooks.mjs`, `checks/validate-skills.mjs`; all run in CI.
 

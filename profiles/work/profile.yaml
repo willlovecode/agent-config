@@ -3,6 +3,7 @@
 description: "Work machine: corporate LLM gateway, no personal data, no third-party MCP, no auto-update."
 answers:
   use: corporate_gateway
+  terminal: on          # the captured terminal setup, common part only
   tools: [claude_code, codex, copilot]
   stacks: [java]
   work: [legacy_migration]

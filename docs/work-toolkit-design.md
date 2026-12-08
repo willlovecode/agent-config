@@ -181,7 +181,8 @@ read from `~/Code/workspace/terminal-home` only when `answers.use` is personal.
 - Not built: the default shell deciding the shell rule in the work AGENTS.md.
 
 Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
-`terminal/` common parts inside the work zip.
+`terminal/` common parts inside the work zip, applied by its agtk.exe or, where that is
+blocked, copied by hand as its README says.
 
 ## 3. Copilot CLI as a target tool
 
@@ -249,6 +250,13 @@ context_budget:
    per user with winget. **Built**; same scratch-home check, plus the lean shell started
    there.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
+   **Built**: the zip carries agtk.exe (windows/amd64, which embeds Copilot files and the
+   `terminal/` common part) and the work profile, now with `terminal: on`; `install.ps1`
+   stays as the fallback, with `terminal/` as loose files and a README saying where to copy
+   them. The marker check also covers every source agtk.exe embeds. CI installs the work
+   profile from the unpacked zip into a scratch home and undoes it. Accepted on 2026-12-08:
+   the exe is the same as the public release, so it embeds every pack (all public
+   third-party skills) and the module path, though the work profile installs only core.
 
 Each step ends with `agtk check` and the Go tests green.
 
