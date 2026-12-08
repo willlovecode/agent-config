@@ -139,7 +139,7 @@ func terminal() Terminal {
 		if p == "" {
 			continue
 		}
-		if _, err := os.Stat(filepath.Join(p, `Git\bin\bash.exe`)); err == nil {
+		if _, err := os.Stat(filepath.Join(p, "Git", "bin", "bash.exe")); err == nil {
 			t.Shells = append(t.Shells, "git_bash")
 			break
 		}

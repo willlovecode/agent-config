@@ -22,9 +22,9 @@ type WindowsTerminal struct {
 // settings.json, under %LOCALAPPDATA%.
 func WindowsTerminalSettings(localAppData string) []string {
 	return []string{
-		filepath.Join(localAppData, `Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json`),
-		filepath.Join(localAppData, `Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json`),
-		filepath.Join(localAppData, `Microsoft\Windows Terminal\settings.json`),
+		filepath.Join(localAppData, "Packages", "Microsoft.WindowsTerminal_8wekyb3d8bbwe", "LocalState", "settings.json"),
+		filepath.Join(localAppData, "Packages", "Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe", "LocalState", "settings.json"),
+		filepath.Join(localAppData, "Microsoft", "Windows Terminal", "settings.json"),
 	}
 }
 
