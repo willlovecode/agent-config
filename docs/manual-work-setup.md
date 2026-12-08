@@ -71,17 +71,25 @@ the starship prompt; `Ctrl+R` opens fzf history search when fzf is installed.
 
 ## Part 2: model routing for Copilot CLI
 
-1. Find the exact model names this Copilot plan offers (`/model` in Copilot CLI, or its
-   help). Do not guess names. Map the roles:
+1. The roles. Chosen from the Artificial Analysis Coding Agent Index and Intelligence
+   Index, read 2026-12-08, against Copilot's usage-based token prices:
 
-   | Role | Model | Effort |
-   |---|---|---|
-   | Everyday work, implementation | Claude Sonnet 5.5 | high |
-   | Hard design, debugging, review | Claude Opus 5.5 | medium |
-   | Finding code, mechanical edits | Claude Haiku 5.5 | medium |
+   | Role | Model (id) | Effort | Why |
+   |---|---|---|---|
+   | Everyday work, implementation | GPT-6.2 Sol (`gpt-6.2-sol`) | xhigh | Agent index 50 at $0.90 a task; Sonnet 5.5 at medium scores 31 vs 56 on the Intelligence Index for more money |
+   | Finding code, mechanical edits | GPT-6.2 Sol (`gpt-6.2-sol`) | low | Fastest in the field (7 min a task); beats Haiku 5.5 at max on score, cost and time |
+   | Review before commit | Gemini 4 Neon (`gemini-4-neon`) | high | Intelligence 60; a second opinion from another vendor than the code's |
+   | Hard design and debugging | Copilot Fusion, tier Max (`auto`) | – | Top agent score (60), the only one measured inside Copilot; a third of Opus' cost |
 
-   If a model is not offered, take the closest one the plan has and say so. Set effort
-   only where Copilot CLI documents a setting for it.
+   Every Claude model, at every effort, costs more for the same score than a GPT-6.2 model,
+   so none has a role. Check with `/model` (left and right arrows step through a model's
+   efforts) that GPT-6.2 Sol offers low and xhigh and Gemini 4 Neon offers high; if not,
+   take the nearest level and say so.
+
+   Cost: Copilot bills per token at about the vendors' API prices (1 AI credit = $0.01).
+   Cached input makes up most of an agent's tokens and is cheap; output and reasoning are
+   what effort drives up. Keep `contextTier` unset: `long_context` doubles the price above
+   272K tokens.
 
 2. Instructions file `%USERPROFILE%\.copilot\instructions\agtk.instructions.md`:
    - First line block: `---`, `applyTo: "**"`, `---`.
@@ -93,8 +101,9 @@ the starship prompt; `Ctrl+R` opens fzf history search when fzf is installed.
      ## Git guard
      Never run `git push`, `git reset --hard` or `git clean` (a dry run such as `git clean -n` is fine). When one of them is needed, say so and let me run it.
      ```
-   - In the "Model choice" section of the work text, replace the "fill in on day one"
-     sentence with the table from step 1, using the exact model names.
+   - In the "Model choice" section of the work text, replace the whole paragraph (it
+     names the Claude aliases) with the Role, Model and Effort columns of the table in
+     step 1.
 
 3. Custom agents in `%USERPROFILE%\.copilot\agents\<name>.agent.md`, one per file in
    `packs/core/agents/` (`scout`, `implement`, `review`, `mechanic`). For each:
@@ -103,11 +112,30 @@ the starship prompt; `Ctrl+R` opens fzf history search when fzf is installed.
      Read → `read`; Grep, Glob → `search`; Edit, Write, MultiEdit, NotebookEdit → `edit`;
      Bash, PowerShell → `execute`; WebFetch, WebSearch → `web`. Written as
      `tools: [read, search]`. No `tools` line in the source: write none (all tools).
-   - Drop every other key (`model`, `effort`, `color`, ...).
-   - Add `model: <exact name>`: scout and mechanic Haiku, implement Sonnet, review Opus.
+   - Drop every other key (`model`, `effort`, `color`, ...); step 4 sets model and effort.
 
-4. Set Sonnet as Copilot CLI's default model only if the CLI documents a setting for it;
-   otherwise tell me to pick it with `/model`.
+4. Settings, through `copilot config` (dot notation for nested keys):
+   ```bash
+   copilot config model gpt-6.2-sol
+   copilot config effortLevel xhigh
+   copilot config fusionTier max
+   copilot config subagents.agents.scout.model gpt-6.2-sol
+   copilot config subagents.agents.scout.effortLevel low
+   copilot config subagents.agents.mechanic.model gpt-6.2-sol
+   copilot config subagents.agents.mechanic.effortLevel low
+   copilot config subagents.agents.implement.model gpt-6.2-sol
+   copilot config subagents.agents.implement.effortLevel xhigh
+   copilot config subagents.agents.review.model gemini-4-neon
+   copilot config subagents.agents.review.effortLevel high
+   copilot config footer.showModelEffort true
+   copilot config footer.showAiUsed true
+   ```
+   If `copilot config` refuses a `subagents.agents...` key, set the same values in
+   `/subagents`; if that does not list the custom agents, put `model:` into each agent
+   file instead and tell me the effort could not be set. For hard tasks I switch the
+   session to Copilot Fusion with `/model`; do not make it the default.
 
 Check: start Copilot CLI, ask it which instructions and agents it loaded and which model
-each agent uses.
+and effort each agent uses; `copilot config --list` shows the settings. After a week of
+work, compare the AI credits per session (`--usage-output-file` writes them per model and
+agent) and tell me which role costs most.
