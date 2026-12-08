@@ -113,7 +113,7 @@ part left in the common folder.
 
 | Source | Stored as | Notes |
 |---|---|---|
-| Windows Terminal `settings.json` | `terminal/windows-terminal.json` | agtk's own format: default profile by name, `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not the profile list, GUIDs, `startupActions`, `newTabMenu` or `initialPosition` |
+| Windows Terminal `settings.json` | `terminal/windows-terminal.json` | agtk's own format: default profile by name, `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not the profile list, GUIDs, `startupActions`, `newTabMenu` or `initialPosition`. `elevate` in the defaults goes to the home part (`defaults`), so a work machine does not run every tab, and the agents in it, as admin; personal values go there too (`moved`, by where they came from) |
 | PowerShell profiles (5.1 and 7, this host and all hosts) | `terminal/powershell/<WindowsPowerShell\|PowerShell>/<file>` | Split by top-level block: a function, an `if` or a continued command moves whole, with the comment lines above it |
 | Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split; `if/fi`, `case/esac`, `do/done` and braces keep a block together |
 | zsh in WSL Ubuntu (`.zshrc`, prompt theme, plugin list) | not built | zsh is the login shell there, but the WSL home holds no zsh config since 2026-11-13; nothing to capture until one exists again. No oh-my-posh or starship on Windows |
@@ -124,7 +124,9 @@ The personal-data filter matches the home folder (Windows, slash, Git Bash and
 JSON-escaped spellings), the user name, e-mail addresses, the global git name and
 e-mail, the host aliases in `~/.ssh/config`, the project names in the workspace's
 `projects.md` (`--projects`; names under 3 letters such as `vs` are skipped), and
-`--marker` regexps (pass the `build-work-kit.ps1` list). Hits move to the home part and
+`--marker` regexps (pass the `build-work-kit.ps1` list), and the regexps in
+`terminal/home-only.txt`, read on every run, for blocks that are not personal but that
+work machines should not get (now: the `sudo` function). Hits move to the home part and
 are listed. A block or line that looks like a secret is stored nowhere and listed by
 file and line only.
 

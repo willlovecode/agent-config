@@ -136,3 +136,14 @@ func ProjectNames(md string) []string {
 	}
 	return names
 }
+
+// ReadRules reads a rules file: one regexp per line, blank lines and # comments skipped.
+func ReadRules(text string) []string {
+	var rules []string
+	for _, line := range strings.Split(text, "\n") {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			rules = append(rules, line)
+		}
+	}
+	return rules
+}

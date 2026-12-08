@@ -21,9 +21,18 @@ type WTLook struct {
 	Globals            map[string]json.RawMessage `json:"globals,omitempty"`
 }
 
+// WTHome is the home part of Windows Terminal's settings, for private devices only.
+type WTHome struct {
+	Defaults map[string]json.RawMessage   `json:"defaults,omitempty"` // keys taken out of profiles.defaults
+	Moved    map[string][]json.RawMessage `json:"moved,omitempty"`    // personal values, by where they came from
+}
+
+// homeDefaults are profiles.defaults keys that a work machine must not get.
+var homeDefaults = map[string]string{"elevate": "runs every tab as admin"}
+
 type WTCapture struct {
 	Look  WTLook
-	Home  []json.RawMessage // personal actions, for the home part
+	Home  WTHome
 	Notes []Note
 }
 
@@ -61,7 +70,7 @@ func CaptureWindowsTerminal(settings []byte, f *Filter) (*WTCapture, error) {
 			c.Look.DefaultProfileName = p.Name
 		}
 	}
-	c.Look.Defaults = c.keep(profiles.Defaults, "profiles.defaults", f)
+	c.Look.Defaults = c.keep(c.takeHomeDefaults(profiles.Defaults), "profiles.defaults", f)
 	var defaults struct {
 		Font struct{ Face string } `json:"font"`
 	}
@@ -98,7 +107,10 @@ func (c *WTCapture) keep(v json.RawMessage, where string, f *Filter) json.RawMes
 	}
 	if why := f.Personal(string(v)); why != "" {
 		c.Notes = append(c.Notes, Note{File: wtFile, Kind: Moved, Why: where + ": " + why})
-		c.Home = append(c.Home, v)
+		if c.Home.Moved == nil {
+			c.Home.Moved = map[string][]json.RawMessage{}
+		}
+		c.Home.Moved[where] = append(c.Home.Moved[where], v)
 		return nil
 	}
 	return v
@@ -120,5 +132,30 @@ func (c *WTCapture) actions(v json.RawMessage, where string, f *Filter) json.Raw
 		return nil
 	}
 	b, _ := json.Marshal(kept)
+	return b
+}
+
+// takeHomeDefaults moves the homeDefaults keys out of profiles.defaults into the home part.
+func (c *WTCapture) takeHomeDefaults(v json.RawMessage) json.RawMessage {
+	var defaults map[string]json.RawMessage
+	if len(v) == 0 || json.Unmarshal(v, &defaults) != nil {
+		return v
+	}
+	taken := false
+	for key, why := range homeDefaults {
+		if val, ok := defaults[key]; ok {
+			if c.Home.Defaults == nil {
+				c.Home.Defaults = map[string]json.RawMessage{}
+			}
+			c.Home.Defaults[key] = val
+			delete(defaults, key)
+			c.Notes = append(c.Notes, Note{File: wtFile, Kind: Moved, Why: "profiles.defaults." + key + ": " + why})
+			taken = true
+		}
+	}
+	if !taken {
+		return v
+	}
+	b, _ := json.Marshal(defaults)
 	return b
 }

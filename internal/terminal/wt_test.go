@@ -59,8 +59,8 @@ func TestCaptureWindowsTerminalKeepsTheLookNotTheMachine(t *testing.T) {
 	if len(actions) != 1 || !strings.Contains(string(actions[0]), "ctrl+c") {
 		t.Errorf("actions = %s", c.Look.Actions)
 	}
-	if len(c.Home) != 1 || !strings.Contains(string(c.Home[0]), "vega.exe") {
-		t.Errorf("the personal action belongs in the home part: %s", c.Home)
+	if moved := c.Home.Moved["actions"]; len(c.Home.Moved) != 1 || len(moved) != 1 || !strings.Contains(string(moved[0]), "vega.exe") {
+		t.Errorf("the personal action belongs in the home part: %v", c.Home.Moved)
 	}
 	var notes []string
 	for _, n := range c.Notes {
@@ -73,5 +73,22 @@ func TestCaptureWindowsTerminalKeepsTheLookNotTheMachine(t *testing.T) {
 	out, _ := json.Marshal(c.Look)
 	if strings.Contains(string(out), "someone") || strings.Contains(string(out), "{2ece5bfe") {
 		t.Errorf("the common part leaks the machine:\n%s", out)
+	}
+}
+
+func TestCaptureWindowsTerminalMovesElevateHome(t *testing.T) {
+	settings := `{"profiles": {"defaults": {"elevate": true, "opacity": 80}, "list": []}}`
+	c, err := CaptureWindowsTerminal([]byte(settings), testFilter())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(c.Look.Defaults) != `{"opacity":80}` {
+		t.Errorf("common defaults = %s; a work machine must not run every tab as admin", c.Look.Defaults)
+	}
+	if string(c.Home.Defaults["elevate"]) != "true" {
+		t.Errorf("home defaults = %v", c.Home.Defaults)
+	}
+	if len(c.Notes) != 1 || c.Notes[0].Kind != Moved || !strings.Contains(c.Notes[0].Why, "elevate") {
+		t.Errorf("notes = %+v", c.Notes)
 	}
 }

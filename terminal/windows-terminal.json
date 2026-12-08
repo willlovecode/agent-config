@@ -3,7 +3,6 @@
   "font": "MesloLGS NF",
   "defaults": {
     "colorScheme": "Vintage",
-    "elevate": true,
     "experimental.retroTerminalEffect": true,
     "font": {
       "face": "MesloLGS NF"

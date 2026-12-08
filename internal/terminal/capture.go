@@ -173,7 +173,7 @@ func captureWT(o Options, files map[string]string, r *Report) error {
 		}
 	}
 	files[wtFile] = indent(c.Look)
-	if len(c.Home) > 0 {
+	if len(c.Home.Moved) > 0 || len(c.Home.Defaults) > 0 {
 		files[wtHomeFile] = indent(c.Home)
 	}
 	r.Notes = append(r.Notes, c.Notes...)

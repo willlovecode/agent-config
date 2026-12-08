@@ -1,0 +1,6 @@
+# Regexps for blocks and lines that stay in the home part: private devices get them,
+# work machines do not. Read by agtk terminal capture on every run.
+
+# sudo: starts pwsh elevated; Windows Terminal elevate already covers it at home,
+# and work machines open an admin terminal by hand.
+\bfunction\s+sudo\b

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/willlovecode/agent-config/internal/analyze"
@@ -32,6 +33,15 @@ func runTerminal(args []string) error {
 	fs.Var(&markers, "marker", "regexp for more personal text, moved to the home part (repeatable)")
 	fs.Parse(args[1:])
 
+	rulesFile := filepath.Join(*out, "home-only.txt")
+	if b, err := os.ReadFile(rulesFile); err == nil {
+		for _, rule := range terminal.ReadRules(string(b)) {
+			if _, err := regexp.Compile(rule); err != nil {
+				return fmt.Errorf("%s: %w", rulesFile, err)
+			}
+			markers = append(markers, rule)
+		}
+	}
 	f := terminal.NewFilter(h, markers, gitIdentity()...)
 	if b, err := os.ReadFile(filepath.Join(h, ".ssh", "config")); err == nil {
 		f.AddNames("ssh host", terminal.SSHHosts(string(b)))

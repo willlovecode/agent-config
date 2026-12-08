@@ -55,3 +55,15 @@ func TestSSHHostsAndProjectNamesMoveABlockHome(t *testing.T) {
 		t.Errorf("notes = %+v", notes)
 	}
 }
+
+func TestHomeOnlyRulesMoveTheirBlocksHome(t *testing.T) {
+	rules := ReadRules("# blocks a work machine does not get\n\n  " + `\bfunction\s+sudo\b` + "  \n")
+	if !reflect.DeepEqual(rules, []string{`\bfunction\s+sudo\b`}) {
+		t.Fatalf("rules = %q", rules)
+	}
+	f := NewFilter(home, rules)
+	common, got, _ := SplitScript("profile.ps1", "function sudo {\n  Start-Process pwsh -Verb runAs\n}\nSet-Alias g git\n", PowerShell, f)
+	if common != "Set-Alias g git\n" || got != "function sudo {\n  Start-Process pwsh -Verb runAs\n}\n" {
+		t.Errorf("common = %q, home = %q", common, got)
+	}
+}
