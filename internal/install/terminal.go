@@ -257,11 +257,16 @@ func (a *applier) leanGitBash(s *ojson.Object) {
 		return
 	}
 	git := filepath.Dir(filepath.Dir(exe))
+	// Newer Git for Windows keeps its files under ucrt64 instead of mingw64.
+	icon := filepath.Join(git, "ucrt64", "share", "git", "git-for-windows.ico")
+	if !exists(icon) {
+		icon = filepath.Join(git, "mingw64", "share", "git", "git-for-windows.ico")
+	}
 	profiles.Set("list", append(list, ojson.Obj(
 		"guid", gitBashGUID,
 		"name", "Git Bash",
 		"commandline", `"`+exe+`" `+leanArgs,
-		"icon", filepath.Join(git, "mingw64", "share", "git", "git-for-windows.ico"),
+		"icon", icon,
 		"startingDirectory", "%USERPROFILE%",
 	)))
 }

@@ -58,6 +58,8 @@ stop Part 1 and tell me.
      }
      ```
      `<Git folder>` is the folder found above. Use `bin\bash.exe`, never `usr\bin\bash.exe`.
+     Newer Git for Windows keeps the icon under `ucrt64\` instead of `mingw64\`: use the
+     one that exists.
    - Set `defaultProfile` to that guid.
 
 4. Font: `terminal/fonts.json` names the font and where to get it. Do not install it

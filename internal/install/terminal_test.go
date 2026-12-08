@@ -406,3 +406,29 @@ func TestTerminalAddsNoLoaderWhereTheOwnFileHoldsTheTextInPieces(t *testing.T) {
 		t.Errorf("git-prompt.sh already holds every line and must stay as it is, got\n%q", got)
 	}
 }
+
+// Newer Git for Windows keeps its files under ucrt64 instead of mingw64; the icon of the
+// created profile is taken from whichever holds it.
+func TestTerminalGitBashIconComesFromTheFolderThatHasIt(t *testing.T) {
+	for _, dir := range []string{"mingw64", "ucrt64"} {
+		t.Run(dir, func(t *testing.T) {
+			o, wt := terminalSetup(t, "company")
+			o.Terminal = leanCommon()
+			writeTest(t, wt, strings.Replace(companyWT, `{ "guid": "{guid-bash}", "name": "Git Bash" },`, "", 1))
+			o.ProgramFiles = t.TempDir()
+			git := filepath.Join(o.ProgramFiles, "Git")
+			writeTest(t, filepath.Join(git, "bin", "bash.exe"), "")
+			icon := filepath.Join(git, dir, "share", "git", "git-for-windows.ico")
+			writeTest(t, icon, "")
+			if err := Apply(o); err != nil {
+				t.Fatal(err)
+			}
+			_, list := wtProfiles(t, wt)
+			for _, p := range list {
+				if p["name"] == "Git Bash" && p["icon"] != icon {
+					t.Errorf("icon = %v, want %s", p["icon"], icon)
+				}
+			}
+		})
+	}
+}

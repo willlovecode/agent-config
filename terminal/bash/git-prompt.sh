@@ -5,7 +5,8 @@
 # git completion loads on the first <Tab> after `git`; returning 124 makes
 # bash retry with the completion the file has just registered.
 _lazy_git_completion() {
-  . /mingw64/share/git/completion/git-completion.bash
+  local m=${MSYSTEM:-MINGW64}  # MINGW64, or UCRT64 in newer Git for Windows
+  . "/${m,,}/share/git/completion/git-completion.bash"
   return 124
 }
 complete -o bashdefault -o default -o nospace -F _lazy_git_completion git

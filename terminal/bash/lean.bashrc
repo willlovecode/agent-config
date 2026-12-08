@@ -48,7 +48,8 @@ unset fzf
 _load_completions() {
   [ -n "${_completions_loaded-}" ] && return
   _completions_loaded=1
-  . /mingw64/share/git/completion/git-completion.bash
+  local m=${MSYSTEM:-MINGW64}  # MINGW64, or UCRT64 in newer Git for Windows
+  . "/${m,,}/share/git/completion/git-completion.bash"
   [ -f ~/.cache/fzf/completion.bash ] && . ~/.cache/fzf/completion.bash
   bind '"\C-i": menu-complete'
 }
