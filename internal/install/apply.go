@@ -46,6 +46,7 @@ type Options struct {
 	TerminalHome string // the home part; used on private devices only (answers.use personal)
 	LocalAppData string // where Windows Terminal keeps its settings
 	Documents    string // where PowerShell keeps its profiles; defaults to Home/Documents
+	ProgramFiles string // where Git for Windows is looked for when Windows Terminal has no Git Bash profile
 }
 
 // StateDir is where agtk keeps its own binary, backups and state.

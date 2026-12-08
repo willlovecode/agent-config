@@ -134,3 +134,38 @@ func TestCaptureWritesHomePartsOnlyToHomeOut(t *testing.T) {
 		t.Errorf("report files = %v, home files = %v", report.Files, report.HomeFiles)
 	}
 }
+
+func TestCaptureTakesTheLeanGitBashFilesAndLeavesOutAgtkLoadLines(t *testing.T) {
+	home := t.TempDir()
+	agtk := "# added by agtk: loads the shared terminal setup\n[ -f ~/.agtk/terminal/bash/.bashrc ] && . ~/.agtk/terminal/bash/.bashrc\n"
+	write(t, filepath.Join(home, ".bashrc"), "alias ll='ls -la'\n"+agtk)
+	write(t, filepath.Join(home, ".config", "bash", "lean.bashrc"), "shopt -s histappend\n")
+	write(t, filepath.Join(home, ".config", "git", "git-prompt.sh"), "PS1='$ '\n")
+	write(t, filepath.Join(home, ".config", "starship", "bash.toml"), "add_newline = true\n")
+	out := filepath.Join(t.TempDir(), "terminal")
+
+	if _, err := Capture(Options{Home: home, Out: out, Filter: NewFilter(home, nil)}); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"bash/.bashrc":       "alias ll='ls -la'\n",
+		"bash/lean.bashrc":   "shopt -s histappend\n",
+		"bash/git-prompt.sh": "PS1='$ '\n",
+		"starship/bash.toml": "add_newline = true\n",
+	}
+	if got := readTree(t, out); !reflect.DeepEqual(got, want) {
+		t.Errorf("captured %v, want %v", got, want)
+	}
+}
+
+func TestCaptureKeepsTheLinesAfterAnAgtkMarkerWhoseLoadLineIsGone(t *testing.T) {
+	home := t.TempDir()
+	write(t, filepath.Join(home, ".bashrc"), "# added by agtk: loads the shared terminal setup\nalias ll='ls -la'\nalias g=git\n")
+	out := filepath.Join(t.TempDir(), "terminal")
+	if _, err := Capture(Options{Home: home, Out: out, Filter: NewFilter(home, nil)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := readTree(t, out)["bash/.bashrc"]; !strings.Contains(got, "alias ll='ls -la'\nalias g=git\n") {
+		t.Errorf("bash/.bashrc = %q, the user's lines must stay", got)
+	}
+}

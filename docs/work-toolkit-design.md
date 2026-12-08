@@ -116,7 +116,8 @@ part left in the common folder.
 | Windows Terminal `settings.json` | `terminal/windows-terminal.json` | agtk's own format: default profile by name, `profiles.defaults`, color schemes, themes, actions/keybindings and global look; not the profile list, GUIDs, `startupActions`, `newTabMenu` or `initialPosition`. `elevate` in the defaults goes to the home part (`defaults`), so a work machine does not run every tab, and the agents in it, as admin; personal values go there too (`moved`, by where they came from) |
 | PowerShell profiles (5.1 and 7, this host and all hosts) | `terminal/powershell/<WindowsPowerShell\|PowerShell>/<file>` | Split by top-level block: a function, an `if` or a continued command moves whole, with the comment lines above it |
 | Git Bash `~/.bashrc`, `~/.bash_profile`, `~/.inputrc` | `terminal/bash/` | Same split; `if/fi`, `case/esac`, `do/done` and braces keep a block together |
-| zsh in WSL Ubuntu (`.zshrc`, prompt theme, plugin list) | not built | zsh is the login shell there, but the WSL home holds no zsh config since 2026-11-13; nothing to capture until one exists again. No oh-my-posh or starship on Windows |
+| Lean Git Bash: `~/.config/bash/lean.bashrc`, `~/.config/git/git-prompt.sh`, `~/.config/starship/bash.toml` | `terminal/bash/lean.bashrc`, `terminal/bash/git-prompt.sh`, `terminal/starship/bash.toml` | Same split. The lean start skips Git for Windows' login profile (94 ms instead of 374 ms to a shell, measured 2026-12-08); git-prompt.sh is Git for Windows' own override point and loads starship (cached, one process per prompt) and fzf |
+| zsh in WSL Ubuntu (`.zshrc`, prompt theme, plugin list) | not built | zsh is the login shell there, but the WSL home holds no zsh config since 2026-11-13; nothing to capture until one exists again |
 | Font in use | `terminal/fonts.json` | Name and download source only (MesloLGS NF, Nerd Fonts, Cascadia known); no font files |
 | `~/.gitconfig` | `terminal/git/.gitconfig` | Known behaviour sections only (core, alias, diff, merge, pull, push, ...); `[user]`, `[credential]`, `[include*]`, `[safe]` and unknown sections are listed and left out; `sshCommand`, `hooksPath` and `askpass` go to the home part |
 
@@ -128,7 +129,8 @@ e-mail, the host aliases in `~/.ssh/config`, the project names in the workspace'
 `terminal/home-only.txt`, read on every run, for blocks that are not personal but that
 work machines should not get (now: the `sudo` function). Hits move to the home part and
 are listed. A block or line that looks like a secret is stored nowhere and listed by
-file and line only.
+file and line only. The lines apply added to a file (from the `# added by agtk` marker to
+the line naming the agtk copy) are left out, so a recapture never loads a copy from itself.
 
 Two layers: every machine, work ones included, gets the common part (the terminal
 config); a private device also gets the home part. The layers are separated by repo,
@@ -155,11 +157,22 @@ read from `~/Code/workspace/terminal-home` only when `answers.use` is personal.
   `.gitconfig`), once; a rerun adds nothing. The PowerShell profile is found where
   Windows says Documents is (OneDrive on many company machines), but only if that lies
   under the home being set up, so a run with a scratch home never touches the real one.
+  The lean Git Bash files are loaded from `~/.config/bash/lean.bashrc` and
+  `~/.config/git/git-prompt.sh`; starship's config is only copied (git-prompt.sh finds
+  it next to itself). No line is added where the own file already holds the captured
+  text, which is the machine it was captured on.
+- Git Bash profile: when the lean start was captured, the profile named Git Bash starts
+  `bash.exe --rcfile ~/.config/bash/lean.bashrc -i`, keeping its own bash.exe; without
+  such a profile apply adds one when Git for Windows is in Program Files or in
+  `%LOCALAPPDATA%ProgramsGit`, else the done screen says so. starship and fzf are
+  optional: the files skip them when they are not installed. Known gap: if Git for Windows' own
+  Terminal profile has not been written to settings.json yet (Terminal not started since
+  Git was installed), Terminal later shows two Git Bash profiles.
 - Font: not installed; the done screen lists it with its download source.
 - Undo restores every changed file and removes the created ones, through the usual
   backup.
-- Not built: a prompt tool (none is used at home), and the default shell deciding the
-  shell rule in the work AGENTS.md.
+- Not built: installing starship and fzf, and the default shell deciding the shell rule
+  in the work AGENTS.md.
 
 Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
 `terminal/` common parts inside the work zip.
@@ -225,6 +238,9 @@ context_budget:
 6. Terminal stage and apply, with undo: the common part on every machine, plus the home
    part from `workspace/terminal-home` when the wizard is told this is a private device.
    **Built**; checked in a scratch home with company settings (apply, rerun, undo).
+   6b. The lean Git Bash (start file, prompt, starship config) in capture and apply, and
+   the Git Bash profile pointed at it. **Built**; same scratch-home check, plus the lean
+   shell started there.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
 
 Each step ends with `agtk check` and the Go tests green.

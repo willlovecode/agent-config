@@ -254,3 +254,155 @@ func TestTerminalUndoRestoresEveryFile(t *testing.T) {
 		}
 	}
 }
+
+func TestTerminalLeanGitBashFilesAreLoadedFromTheirOwnPlaces(t *testing.T) {
+	o, _ := terminalSetup(t, "company")
+	common := terminalCommon()
+	common["bash/lean.bashrc"] = &fstest.MapFile{Data: []byte("shopt -s histappend\n")}
+	common["bash/git-prompt.sh"] = &fstest.MapFile{Data: []byte("PS1='$ '\n")}
+	common["starship/bash.toml"] = &fstest.MapFile{Data: []byte("add_newline = true\n")}
+	o.Terminal = common
+	// The machine the setup was captured on already has the prompt file itself.
+	prompt := filepath.Join(o.Home, ".config", "git", "git-prompt.sh")
+	writeTest(t, prompt, "PS1='$ '\n")
+	lean := filepath.Join(o.Home, ".config", "bash", "lean.bashrc")
+	toml := filepath.Join(o.Home, ".agtk", "terminal", "starship", "bash.toml")
+
+	if err := Apply(o); err != nil {
+		t.Fatal(err)
+	}
+	want := "# added by agtk: loads the shared terminal setup\n" +
+		"[ -f ~/.agtk/terminal/bash/lean.bashrc ] && . ~/.agtk/terminal/bash/lean.bashrc\n"
+	if got := read(t, lean); got != want {
+		t.Errorf("lean.bashrc =\n%s\nwant\n%s", got, want)
+	}
+	if got := read(t, filepath.Join(o.Home, ".agtk", "terminal", "bash", "lean.bashrc")); got != "shopt -s histappend\n" {
+		t.Errorf("agtk copy of lean.bashrc = %q", got)
+	}
+	if got := read(t, prompt); got != "PS1='$ '\n" {
+		t.Errorf("git-prompt.sh already holds the content and must stay as it is, got\n%s", got)
+	}
+	if got := read(t, toml); got != "add_newline = true\n" {
+		t.Errorf("starship config = %q", got)
+	}
+	for _, stray := range []string{"lean.bashrc", "git-prompt.sh", "bash.toml"} {
+		if _, err := os.Stat(filepath.Join(o.Home, stray)); !os.IsNotExist(err) {
+			t.Errorf("~/%s must not be written (%v)", stray, err)
+		}
+	}
+
+	if err := Undo(StateDir(o.Home), &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{lean, toml} {
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Errorf("%s must be gone after undo (%v)", path, err)
+		}
+	}
+}
+
+// wtProfiles reads the default profile and the profile list Apply wrote.
+func wtProfiles(t *testing.T, wt string) (string, []map[string]any) {
+	t.Helper()
+	var s struct {
+		DefaultProfile string `json:"defaultProfile"`
+		Profiles       struct {
+			List []map[string]any `json:"list"`
+		} `json:"profiles"`
+	}
+	if err := json.Unmarshal([]byte(read(t, wt)), &s); err != nil {
+		t.Fatal(err)
+	}
+	return s.DefaultProfile, s.Profiles.List
+}
+
+func leanCommon() fstest.MapFS {
+	common := terminalCommon()
+	common["bash/lean.bashrc"] = &fstest.MapFile{Data: []byte("shopt -s histappend\n")}
+	return common
+}
+
+func TestTerminalGitBashProfileStartsTheLeanShellWithItsOwnBash(t *testing.T) {
+	o, wt := terminalSetup(t, "company")
+	o.Terminal = leanCommon()
+	writeTest(t, wt, strings.Replace(companyWT, `{ "guid": "{guid-bash}", "name": "Git Bash" }`,
+		`{ "guid": "{guid-bash}", "name": "Git Bash", "commandline": "\"D:\\Tools\\Git\\bin\\bash.exe\" -li" }`, 1))
+
+	if err := Apply(o); err != nil {
+		t.Fatal(err)
+	}
+	def, list := wtProfiles(t, wt)
+	var bash []map[string]any
+	for _, p := range list {
+		if p["name"] == "Git Bash" {
+			bash = append(bash, p)
+		}
+	}
+	if len(bash) != 1 || bash[0]["guid"] != "{guid-bash}" ||
+		bash[0]["commandline"] != `"D:\Tools\Git\bin\bash.exe" --rcfile ~/.config/bash/lean.bashrc -i` {
+		t.Errorf("Git Bash profiles = %v", bash)
+	}
+	if def != "{guid-bash}" {
+		t.Errorf("defaultProfile = %q", def)
+	}
+}
+
+func TestTerminalCreatesTheGitBashProfileWhenGitIsInstalled(t *testing.T) {
+	o, wt := terminalSetup(t, "company")
+	o.Terminal = leanCommon()
+	writeTest(t, wt, strings.Replace(companyWT, `{ "guid": "{guid-bash}", "name": "Git Bash" },`, "", 1))
+	o.ProgramFiles = t.TempDir()
+	bashExe := filepath.Join(o.ProgramFiles, "Git", "bin", "bash.exe")
+	writeTest(t, bashExe, "")
+
+	if err := Apply(o); err != nil {
+		t.Fatal(err)
+	}
+	def, list := wtProfiles(t, wt)
+	var created map[string]any
+	for _, p := range list {
+		if p["name"] == "Git Bash" {
+			created = p
+		}
+	}
+	if created == nil || created["commandline"] != `"`+bashExe+`" --rcfile ~/.config/bash/lean.bashrc -i` ||
+		created["guid"] == nil || def != created["guid"] {
+		t.Errorf("created profile = %v, defaultProfile = %q", created, def)
+	}
+	if len(list) != 3 {
+		t.Errorf("profiles = %v, want the company's two plus Git Bash", list)
+	}
+}
+
+func TestTerminalBashExeTakesOnlyGitForWindowsLauncher(t *testing.T) {
+	for cmd, want := range map[string]string{
+		`"D:\Tools\Git\bin\bash.exe" -li`:               `D:\Tools\Git\bin\bash.exe`,
+		`C:\Git\bin\bash.exe -li`:                       `C:\Git\bin\bash.exe`,
+		`"C:\Program Files\Git\usr\bin\bash.exe" -i -l`: "", // sets no MSYSTEM or PATH
+		`"C:\Program Files\Git\git-bash.exe"`:           "",
+		`%SystemRoot%\System32\wsl.exe`:                 "",
+	} {
+		if got := bashExe(cmd); got != want {
+			t.Errorf("bashExe(%q) = %q, want %q", cmd, got, want)
+		}
+	}
+}
+
+func TestTerminalAddsNoLoaderWhereTheOwnFileHoldsTheTextInPieces(t *testing.T) {
+	o, _ := terminalSetup(t, "personal")
+	common := terminalCommon()
+	common["bash/git-prompt.sh"] = &fstest.MapFile{Data: []byte("complete -F f git\nPS1='$ '\n")}
+	o.Terminal = common
+	writeTest(t, filepath.Join(o.TerminalHome, "bash", "git-prompt.sh.home"), "alias h='cd ~/home'\n")
+	// The machine it was captured on: home lines in between, CRLF line ends.
+	prompt := filepath.Join(o.Home, ".config", "git", "git-prompt.sh")
+	own := "complete -F f git\r\nalias h='cd ~/home'\r\nPS1='$ '\r\n"
+	writeTest(t, prompt, own)
+
+	if err := Apply(o); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, prompt); got != own {
+		t.Errorf("git-prompt.sh already holds every line and must stay as it is, got\n%q", got)
+	}
+}

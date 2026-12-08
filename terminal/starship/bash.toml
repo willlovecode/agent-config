@@ -1,0 +1,12 @@
+# Lean prompt for Git Bash (trial): only the modules listed in format are evaluated.
+add_newline = true
+command_timeout = 300
+format = "$directory$git_branch$git_state$git_status$cmd_duration$line_break$character"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+use_os_path_sep = false
+
+[cmd_duration]
+min_time = 2000

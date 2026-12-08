@@ -30,8 +30,22 @@ type Report struct {
 var (
 	psEditions = []string{"WindowsPowerShell", "PowerShell"} // 5.1, 7
 	psProfiles = []string{"Microsoft.PowerShell_profile.ps1", "profile.ps1"}
-	bashFiles  = []string{".bashrc", ".bash_profile", ".inputrc"}
 )
+
+// bashFiles maps each captured Bash-style file, relative to the home folder, to where
+// capture writes it: the shell's own files, then the lean Git Bash start, the prompt
+// Git for Windows loads instead of its own, and starship's config for it.
+var bashFiles = []struct{ src, rel string }{
+	{".bashrc", "bash/.bashrc"},
+	{".bash_profile", "bash/.bash_profile"},
+	{".inputrc", "bash/.inputrc"},
+	{".config/bash/lean.bashrc", "bash/lean.bashrc"},
+	{".config/git/git-prompt.sh", "bash/git-prompt.sh"},
+	{".config/starship/bash.toml", "starship/bash.toml"},
+}
+
+// LoadMarker starts the lines apply adds to a machine's own file to load the agtk copy.
+const LoadMarker = "# added by agtk: loads the shared terminal setup"
 
 // fontSources says where a font can be downloaded, by a part of its name.
 var fontSources = []struct{ part, source string }{
@@ -66,26 +80,25 @@ func Capture(o Options) (*Report, error) {
 			}
 			if ok {
 				rel := "powershell/" + ed + "/" + name
-				common, home, notes := SplitScript(rel, text, PowerShell, o.Filter)
+				common, home, notes := SplitScript(rel, withoutLoadLines(text), PowerShell, o.Filter)
 				put(rel, common, home, notes)
 			}
 		}
 	}
-	for _, name := range bashFiles {
-		text, ok, err := readText(filepath.Join(o.Home, name))
+	for _, f := range bashFiles {
+		text, ok, err := readText(filepath.Join(o.Home, filepath.FromSlash(f.src)))
 		if err != nil {
 			return nil, err
 		}
 		if ok {
-			rel := "bash/" + name
-			common, home, notes := SplitScript(rel, text, Bash, o.Filter)
-			put(rel, common, home, notes)
+			common, home, notes := SplitScript(f.rel, withoutLoadLines(text), Bash, o.Filter)
+			put(f.rel, common, home, notes)
 		}
 	}
 	if text, ok, err := readText(filepath.Join(o.Home, ".gitconfig")); err != nil {
 		return nil, err
 	} else if ok {
-		common, home, notes := CaptureGitConfig("git/.gitconfig", text, o.Filter)
+		common, home, notes := CaptureGitConfig("git/.gitconfig", withoutLoadLines(text), o.Filter)
 		put("git/.gitconfig", common, home, notes)
 	}
 	if err := captureWT(o, files, r); err != nil {
@@ -130,6 +143,36 @@ func Capture(o Options) (*Report, error) {
 	sort.Strings(r.Files)
 	sort.Strings(r.HomeFiles)
 	return r, nil
+}
+
+// withoutLoadLines drops what apply added to a machine's own file: the marker line and
+// the lines after it up to the one naming the agtk copy (at most two more, as in
+// .gitconfig's [include]), so a recapture never loads the agtk copy from itself.
+// A marker without such a line stays, and so does everything after it.
+func withoutLoadLines(text string) string {
+	lines := strings.SplitAfter(text, "\n")
+	var out strings.Builder
+	for i := 0; i < len(lines); i++ {
+		if strings.TrimSpace(lines[i]) == LoadMarker {
+			if end := loadLineEnd(lines, i); end > 0 {
+				i = end
+				continue
+			}
+		}
+		out.WriteString(lines[i])
+	}
+	return out.String()
+}
+
+// loadLineEnd is the index of the line naming the agtk copy within the three lines after
+// the marker at lines[i], or 0 when there is none.
+func loadLineEnd(lines []string, i int) int {
+	for j := i + 1; j < len(lines) && j <= i+3; j++ {
+		if strings.Contains(strings.ReplaceAll(lines[j], "\\", "/"), ".agtk/terminal/") {
+			return j
+		}
+	}
+	return 0
 }
 
 func isHome(rel string) bool { return strings.HasSuffix(rel, ".home") || rel == wtHomeFile }
@@ -197,7 +240,7 @@ func readText(path string) (string, bool, error) {
 }
 
 // Scripts lists the shell files capture may write, relative to its out folder:
-// PowerShell profiles, then the Bash files, then the git config.
+// PowerShell profiles, then the Bash-style files, then the git config.
 func Scripts() []string {
 	var rels []string
 	for _, ed := range psEditions {
@@ -205,8 +248,8 @@ func Scripts() []string {
 			rels = append(rels, "powershell/"+ed+"/"+name)
 		}
 	}
-	for _, name := range bashFiles {
-		rels = append(rels, "bash/"+name)
+	for _, f := range bashFiles {
+		rels = append(rels, f.rel)
 	}
 	return append(rels, "git/.gitconfig")
 }

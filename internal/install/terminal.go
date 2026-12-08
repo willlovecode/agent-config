@@ -59,18 +59,22 @@ func (a *applier) shellFiles(private bool) error {
 			return err
 		}
 		own, load := loadLine(rel, a.Home, docs)
+		if own == "" { // read by another agtk file, not by a file of the machine
+			continue
+		}
 		old, err := os.ReadFile(own)
 		if err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		if strings.Contains(string(old), load) {
+		// On the machine it was captured from, the own file already holds the content.
+		if strings.Contains(string(old), load) || holdsEveryLine(string(old), text) {
 			continue
 		}
 		next := string(old)
 		if next != "" && !strings.HasSuffix(next, "\n") {
 			next += "\n"
 		}
-		next += "# added by agtk: loads the shared terminal setup\n" + load + "\n"
+		next += terminal.LoadMarker + "\n" + load + "\n"
 		if err := a.writeFile(own, []byte(next)); err != nil {
 			return err
 		}
@@ -78,11 +82,40 @@ func (a *applier) shellFiles(private bool) error {
 	return nil
 }
 
+// holdsEveryLine reports whether own has every non-blank line of text, in any order and
+// with any line ends: the own file of the machine text was captured from has the home
+// lines in between and may have lost none but the lines the filter left out.
+func holdsEveryLine(own, text string) bool {
+	have := map[string]bool{}
+	for _, l := range strings.Split(own, "\n") {
+		have[strings.TrimSpace(l)] = true
+	}
+	found := false
+	for _, l := range strings.Split(text, "\n") {
+		if l = strings.TrimSpace(l); l == "" {
+			continue
+		}
+		if !have[l] {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
 // loadLine gives the machine's own file for a captured one, and the line that loads
-// the agtk copy from it. The lines name ~ or $HOME, never this machine's home path.
+// the agtk copy from it; own is "" for a file only other agtk files read. The lines
+// name ~ or $HOME, never this machine's home path.
 func loadLine(rel, home, docs string) (own, load string) {
 	copyPath := "~/.agtk/terminal/" + rel
+	bashLoad := "[ -f " + copyPath + " ] && . " + copyPath
 	switch {
+	case rel == "starship/bash.toml": // found next to git-prompt.sh
+		return "", ""
+	case rel == "bash/lean.bashrc": // Windows Terminal starts Git Bash with this file
+		return filepath.Join(home, ".config", "bash", "lean.bashrc"), bashLoad
+	case rel == "bash/git-prompt.sh": // Git for Windows loads it instead of its own prompt
+		return filepath.Join(home, ".config", "git", "git-prompt.sh"), bashLoad
 	case strings.HasPrefix(rel, "powershell/"):
 		parts := strings.Split(rel, "/") // powershell, edition, file
 		return filepath.Join(docs, parts[1], parts[2]),
@@ -92,7 +125,7 @@ func loadLine(rel, home, docs string) (own, load string) {
 	case rel == "git/.gitconfig":
 		return filepath.Join(home, ".gitconfig"), "[include]\n\tpath = " + copyPath
 	default: // bash/.bashrc, bash/.bash_profile
-		return filepath.Join(home, path.Base(rel)), "[ -f " + copyPath + " ] && . " + copyPath
+		return filepath.Join(home, path.Base(rel)), bashLoad
 	}
 }
 
@@ -166,6 +199,8 @@ func (a *applier) windowsTerminal(private bool) error {
 		}
 	}
 
+	a.leanGitBash(s)
+
 	shell := a.Profile.Answers.DefaultShell
 	if shell == "" {
 		shell = look.DefaultProfileName
@@ -178,6 +213,92 @@ func (a *applier) windowsTerminal(private bool) error {
 		}
 	}
 	return a.writeJSON(path, s)
+}
+
+const (
+	// leanArgs start Git Bash with the lean setup: no login shell, so Git for Windows'
+	// /etc/profile (~300 ms of process starts) is skipped.
+	leanArgs = "--rcfile ~/.config/bash/lean.bashrc -i"
+	// gitBashGUID is the guid of a Git Bash profile agtk adds, fixed so a rerun finds it.
+	gitBashGUID = "{5b1c3d2e-7a41-4f0e-9c6d-2e8f1a7b4c10}"
+)
+
+// leanGitBash points the Git Bash profile at the lean start, keeping its bash.exe, or
+// adds the profile when Git for Windows is in its usual place. Only when the captured
+// setup has the lean start.
+func (a *applier) leanGitBash(s *ojson.Object) {
+	if _, err := fs.Stat(a.Terminal, "bash/lean.bashrc"); err != nil {
+		return
+	}
+	profiles := s.Child("profiles")
+	list := profiles.List("list")
+	for _, p := range list {
+		obj, ok := p.(*ojson.Object)
+		if !ok || idOf(obj, "name") != "Git Bash" {
+			continue
+		}
+		exe := bashExe(idOf(obj, "commandline"))
+		if exe == "" {
+			exe = a.findGitBash()
+		}
+		if exe == "" {
+			a.followUps = append(a.followUps, "Git Bash profile: bash.exe not found, so it still starts as before")
+			return
+		}
+		obj.Set("commandline", `"`+exe+`" `+leanArgs)
+		return
+	}
+	exe := a.findGitBash()
+	if exe == "" {
+		a.followUps = append(a.followUps, "Git for Windows not found: install it, then run agtk apply again to add the Git Bash profile")
+		return
+	}
+	git := filepath.Dir(filepath.Dir(exe))
+	profiles.Set("list", append(list, ojson.Obj(
+		"guid", gitBashGUID,
+		"name", "Git Bash",
+		"commandline", `"`+exe+`" `+leanArgs,
+		"icon", filepath.Join(git, "mingw64", "share", "git", "git-for-windows.ico"),
+		"startingDirectory", "%USERPROFILE%",
+	)))
+}
+
+// bashExe is the Git for Windows launcher (<git>\bin\bash.exe) a profile's command line
+// starts, or "" for another program. usr\bin\bash.exe does not count: it sets no MSYSTEM
+// or PATH, which lean.bashrc leaves to the launcher.
+func bashExe(commandline string) string {
+	exe := commandline
+	if rest, ok := strings.CutPrefix(commandline, `"`); ok {
+		exe, _, _ = strings.Cut(rest, `"`)
+	} else {
+		exe, _, _ = strings.Cut(commandline, " ")
+	}
+	// Split by hand: on Linux, where CI also runs the tests, filepath knows no backslash.
+	parts := strings.FieldsFunc(exe, func(r rune) bool { return r == '\\' || r == '/' })
+	n := len(parts)
+	if n < 3 || !strings.EqualFold(parts[n-1], "bash.exe") || !strings.EqualFold(parts[n-2], "bin") ||
+		strings.EqualFold(parts[n-3], "usr") {
+		return ""
+	}
+	return exe
+}
+
+// findGitBash looks for Git for Windows' bash.exe where its installer puts it, for all
+// users or for one.
+func (a *applier) findGitBash() string {
+	var dirs []string
+	if a.ProgramFiles != "" {
+		dirs = append(dirs, filepath.Join(a.ProgramFiles, "Git"))
+	}
+	if a.LocalAppData != "" {
+		dirs = append(dirs, filepath.Join(a.LocalAppData, "Programs", "Git"))
+	}
+	for _, d := range dirs {
+		if p := filepath.Join(d, "bin", "bash.exe"); exists(p) {
+			return p
+		}
+	}
+	return ""
 }
 
 // setKeys sets each key of the JSON object raw on o.

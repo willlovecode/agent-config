@@ -116,6 +116,7 @@ func withTerminal(o install.Options) install.Options {
 	}
 	o.TerminalHome = filepath.Join(o.Home, "Code", "workspace", "terminal-home")
 	o.LocalAppData = os.Getenv("LOCALAPPDATA")
+	o.ProgramFiles = os.Getenv("ProgramFiles")
 	o.Documents = documentsUnder(o.Home, windowsDocuments())
 	return o
 }

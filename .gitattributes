@@ -12,6 +12,9 @@
 *.mjs  text eol=lf
 *.golden text eol=lf
 
+# Files the terminal capture writes are read by bash and starship; CRLF breaks them.
+terminal/** text eol=lf
+
 # Vendored skill packs keep the bytes they were pinned with: skills/baseline.json and the
 # install pins hash them. A few of their files are CRLF in the index; do not rewrite those.
 # This rule comes last so it wins over the patterns above.
