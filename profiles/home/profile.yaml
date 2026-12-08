@@ -1,17 +1,15 @@
-# agtk profile: the answers and the chosen items. `agtk apply --profile profiles/home`.
-# profile.json next to it is the same setup for the PowerShell fallback installer;
-# `agtk check` fails when the two disagree.
-description: "Home desktop: personal accounts, FrontierCode model table, auto-update on."
+# Profile: the machine kind's answers, chosen items and packs. SETUP.md and checks/budget.mjs read it.
+description: "Home desktop: personal accounts, FrontierCode model table. The weekly update routine (update/routine.md) keeps the repo current; machines update with SYNC.md."
 answers:
   use: personal
-  default_shell: Git Bash   # decides the shell rule in the instructions; the terminal step stays off
+  default_shell: Git Bash   # decides the shell rule in the instructions
   tools: [claude_code, codex, gemini]
   stacks: [python, java, spring, javascript]
   work: [greenfield, research, data]
   autonomy: autonomous
   budget: normal
   # From Dec 2026: switch gemini_pro to gemini_plus (free student year) or keep AI Pro
-  # (EUR 5.49 student price), then re-run `agtk apply --profile profiles/home`.
+  # (EUR 5.49 student price), then update routing/plans.md and run SYNC.md.
   plans: [claude_pro, copilot, gemini_pro]
   routing: balanced
 items:
@@ -29,9 +27,13 @@ items:
   - pyright-lsp
   - context-mode
 project_items:
-  - project: C:\Users\walbe\Code\energy-billing
+  - project: ~/Code/energy-billing
     items: [spring-boot-skill]
 instructions: AGENTS.md
 claude_model_settings: claude/model-settings.json
 codex_defaults: codex/default.toml
 codex_profiles: [codex/deep.config.toml, codex/quick.config.toml]
+
+packs:
+  - core
+  - research

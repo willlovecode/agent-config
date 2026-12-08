@@ -1,79 +1,19 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  agtk:
+  checks:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-node@v4
         with:
-          go-version-file: go.mod
-      - name: Go vet and tests (hooks, catalog, install)
-        shell: pwsh
-        run: |
-          go vet ./...
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go test ./...
-      - name: Build agtk
-        shell: pwsh
-        run: |
-          $binary = Join-Path $PWD $(if ($IsWindows) { "dist/agtk.exe" } else { "dist/agtk" })
-          go build -o $binary ./cmd/agtk
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "AGTK_BINARY=$binary" >> $env:GITHUB_ENV
-      - name: agtk check (catalog, baseline, profiles, budget)
-        shell: pwsh
-        run: '& $env:AGTK_BINARY check'
-      - name: agtk apply and undo (fake home, both profiles)
-        shell: pwsh
-        run: |
-          foreach ($p in "home", "work") {
-            $fake = Join-Path $env:RUNNER_TEMP "agtk-home-$p"
-            New-Item -ItemType Directory -Force $fake | Out-Null
-            $env:USERPROFILE = $fake
-            $env:HOME = $fake
-            # the work profile's terminal step edits Windows Terminal settings there
-            $env:LOCALAPPDATA = Join-Path $fake "AppData/Local"
-            $env:APPDATA = Join-Path $fake "AppData/Roaming"
-            & $env:AGTK_BINARY apply --profile "profiles/$p" --tier A --skip-tools
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $env:AGTK_BINARY undo
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            if (Test-Path (Join-Path $fake ".codex/AGENTS.md")) { throw "Undo left agent instructions in $fake" }
-          }
-  fallback:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5   # the work kit carries agtk.exe
-        with:
-          go-version-file: go.mod
+          node-version: 22
       - name: Context budget per profile
         run: node checks/budget.mjs
       - name: Hook tests
         run: node checks/test-hooks.mjs
       - name: Skill validation
         run: node checks/validate-skills.mjs
-      - name: Installer dry run (fake home, both profiles)
-        shell: powershell
-        run: |
-          foreach ($p in "home", "work") {
-            $fake = Join-Path $env:RUNNER_TEMP "home-$p"
-            New-Item -ItemType Directory -Force $fake | Out-Null
-            $env:USERPROFILE = $fake
-            & .\install.ps1 -Profile $p
-            if (-not $?) { exit 1 }
-          }
-      - name: Build work kit
-        shell: powershell
-        run: .\bootstrap\build-work-kit.ps1
-      - name: Work kit applies and undoes (fake home)
-        shell: powershell
-        run: .\bootstrap\test-work-kit.ps1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: agent-kit-work
-          path: dist/agent-kit-work.zip

@@ -52,3 +52,24 @@ A|wsl -d Ubuntu -- ls -la /home/alice
 A|wsl -d Ubuntu -- bash -lc 'ls /tmp'
 A|git log --format="%h %s"
 A|git status
+D|rm -rf ..
+D|rm -rf C:
+D|rm -rf C:/
+D|rm -rf 'C:\Program Files (x86)'
+D|rm -rf /mnt/d
+D|rm -rf ~alice
+D|rm -rf ./
+D|rm -rf .*
+D|rm -Rf /USR
+D|erase /s /q %USERPROFILE%
+D|rmdir /s /q C:\Windows
+D|Remove-Item -Recurse -Force /etc/
+D|del /s /q C:\Users\alice\*
+D|ssh host rm -rf /
+D|podman exec c rm -rf /root
+D|C:\Windows\System32\wsl.exe rm -rf /home/x
+D|rm -rf "$(pwd)"
+A|rm -rf /tmp/x/.
+A|rm -rf -- build
+A|del /q C:\Users\alice\x.txt
+A|rm -rf %

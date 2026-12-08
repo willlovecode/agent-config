@@ -1,5 +1,5 @@
 {
-  "_comment": "The 'My shell' section agtk adds to the instructions, by the Windows Terminal profile that opens by default. Read by internal/install/shellrule.go and checks/budget.mjs. A shell with no entry gets no section.",
+  "_comment": "The 'My shell' section of the instructions: head + rules[shell] + tail, for the shell I name or the profile's default_shell (harness/common.md, \"The shell rule\"). Read by checks/budget.mjs.",
   "head": "## My shell\n- Commands I run myself (deploys, ssh, anything I paste into a terminal):\n  ",
   "tail": "\n  If a runbook is written for another shell, say so and offer to convert it.\n",
   "rules": {

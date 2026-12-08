@@ -1,0 +1,44 @@
+D|not json
+D|
+D|[]
+D|5
+D|"git status"
+D|{"tool_input":"git status"}
+D|{"tool_input":{"command":"ls","code":5}}
+D|{"tool_input":{"command":"ls","commands":"ls"}}
+D|{"tool_input":{"command":"ls","commands":[1]}}
+A|null
+A|{}
+A|{"tool_input":null}
+A|{"tool_input":{"file_path":"x"}}
+A|{"tool_input":{"command":5}}
+A|{"tool_input":{"command":null}}
+A|{"tool_input":{"command":{"x":"git push"}}}
+A|{"tool_input":{"command":"ls","code":null,"commands":null}}
+A|{"tool_input":{"command":"ls","commands":[null,"git status"]}}
+D|{"tool_name":"Bash","tool_input":{"command":"git push"}}
+D|{"tool_name":"PowerShell","tool_input":{"command":"git reset --hard"}}
+D|{"tool_input":{"command":["git","push"]}}
+D|{"tool_input":{"command":["bash","-lc","git push"]}}
+D|{"tool_input":{"command":["git","push",1]}}
+D|{"tool_input":{"command":["git",-1,"push"]}}
+D|{"tool_input":{"command":["bash","-lc","rm -rf $HOME"]}}
+A|{"tool_input":{"command":["sh","-c",["git push"]]}}
+A|{"tool_input":{"command":["git","status",true,null,1.5,{"a":"git push"}]}}
+A|{"tool_input":{"command":["git","push",1e400]}}
+D|{"tool_input":{"command":"git push origin main"}}
+D|{"tool_input":{"command":"git\u000bpush"}}
+D|{"tool_input":{"command":"git　reset --hard"}}
+D|{"tool_input":{"command":"git clean -fd"}}
+D|{"tool_input":{"command":"bash -c \"git push \\ \""}}
+D|{"Tool_Input":{"COMMAND":"git push"}}
+D|{"tool_input":{"commandſ":["git push"]}}
+D|{"tool_input":{"command":5,"code":"git push"}}
+D|{"tool_name":"shell","tool_input":{"command":["bash","-lc","git push"]},"cwd":"/x"}
+A|{"tool_name":"shell","tool_input":{"command":["bash","-lc","git status"]},"cwd":"/x"}
+D|{"tool_name":"mcp__plugin_context-mode_context-mode__ctx_execute","tool_input":{"language":"shell","code":"cd x && git push --dry-run"}}
+D|{"tool_input":{"language":"powershell","code":"git reset --hard HEAD~1"}}
+D|{"tool_input":{"language":"shell","code":"rm -rf ~"}}
+D|{"tool_input":{"commands":["git status","git clean -fd"],"queries":["q"]}}
+A|{"tool_input":{"language":"shell","code":"git log --oneline -5"}}
+A|{"tool_input":{"commands":["git status","git diff --stat"],"queries":["q"]}}

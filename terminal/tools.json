@@ -1,4 +1,0 @@
-[
-  {"name": "starship", "winget": "Starship.Starship", "for": "the Git Bash prompt"},
-  {"name": "fzf", "winget": "junegunn.fzf", "for": "Ctrl+R, Ctrl+T, Alt+C and **<Tab> in Git Bash"}
-]

@@ -1,4 +1,4 @@
-# agtk profile for Claude Code cloud sessions (claude.ai/code). Linux container, Claude only,
+# Profile for Claude Code cloud sessions (claude.ai/code). Linux container, Claude only,
 # no hooks (pushes must work from the phone), no MCP, no npm or plugins.
 # Applied by the environment setup script: see docs/cloud-sessions.md.
 description: "Claude Code cloud container: same instructions, subagents and skills as home; no hooks, no third-party tools."
@@ -21,3 +21,7 @@ items:
   - handoff
   - paper-lookup
 instructions: AGENTS.md
+
+packs:
+  - core
+  - research

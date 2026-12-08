@@ -1,5 +1,5 @@
 {
-  "reading": "Vendored skills at pinned upstream revisions. Installers copy the local skill files. The extras pack is offered by the agtk wizard.",
+  "reading": "Vendored skills at pinned upstream revisions. Installers copy the local skill files. The extras pack is opt-in per profile (packs: in profile.yaml).",
   "plugins": {
     "claude": [],
     "codex": []

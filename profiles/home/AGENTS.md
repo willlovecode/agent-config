@@ -1,6 +1,6 @@
 ## Environment (home)
 - Windows 11 desktop: Ryzen 5 3600, 16 GB RAM, RTX 3050 8 GB. The agent's own shell tool is PowerShell.
-- Projects live in `C:\Users\walbe\Code`, one folder per project.
+- Projects live in `~/Code`, one folder per project.
 - Python projects use uv; JavaScript projects use the lockfile's package manager.
 
 ## Skills

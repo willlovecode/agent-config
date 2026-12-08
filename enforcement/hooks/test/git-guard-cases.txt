@@ -43,3 +43,30 @@ A|git clean -n -- -notes
 A|echo git push
 A|Write-Host git push
 A|grep -r "git push" docs
+D|ssh host git push
+D|ssh host 'git push'
+D|wsl -- git reset --hard
+D|kubectl exec pod -- git clean -fd
+D|docker run --rm img sh -c "git push"
+A|docker run --rm img git status
+A|ssh host ls
+D|time git push
+D|tİme git push
+D|GIT PUSH
+D|C:\Git\cmd\GIT.EXE Push
+D|nohup git push &
+D|(git push)
+D|{ git push; }
+D|x=1 git push
+D|git --git-dir .git push
+D|git --git-dir=.git push
+A|git --git-dir push
+D|iex "git push"
+D|Invoke-Expression 'git reset --hard'
+D|sh -c "sh -c 'git push'"
+A|git clean -n -e foo
+D|git clean -e n -f
+A|git clean -fn
+D|git clean -fen
+D|powershell -enc ZwBpAHQAIABwAHUAcwBoAA==
+A|powershell -enc ZwBpAHQAIABwAHUAcwBoAA

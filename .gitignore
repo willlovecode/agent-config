@@ -1,4 +1,2 @@
 dist/
-# home-only parts of the captured terminal setup (agtk terminal capture)
-terminal/**/*.home
-terminal/*.home.json
+.agent-handoff/

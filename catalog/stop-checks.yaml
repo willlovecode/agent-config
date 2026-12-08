@@ -5,4 +5,4 @@ summary: checks run before the agent stops
 tools: [claude_code, codex]
 recommend_when: always
 why:
-  recommended: wire it per project with `agtk project add-checks <dir> "<command>"`
+  recommended: wire it per project as harness/common.md "Stop checks (project hook)" describes

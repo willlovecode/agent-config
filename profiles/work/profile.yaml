@@ -1,9 +1,8 @@
-# agtk profile: the answers and the chosen items. `agtk apply --profile profiles/work`.
-# profile.json next to it is the same setup for the PowerShell fallback installer.
+# Profile: the machine kind's answers, chosen items and packs. SETUP.md and checks/budget.mjs read it.
 description: "Work machine: corporate LLM gateway, no personal data, no third-party MCP, no auto-update."
 answers:
   use: corporate_gateway
-  terminal: on          # the captured terminal setup, common part only
+  default_shell: Git Bash   # decides the shell rule in the instructions
   tools: [claude_code, codex, copilot]
   stacks: [java]
   work: [legacy_migration]
@@ -22,3 +21,6 @@ instructions: AGENTS.md
 # The Copilot plan has room for longer rules than home; other limits stay at the default.
 context_budget:
   instructions: 5000
+
+packs:
+  - core
