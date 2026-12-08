@@ -37,7 +37,7 @@ type Options struct {
 	Tier        string // A or B
 	Exe         string // this binary; copied to the state folder so hooks have a stable path
 	SaveProfile bool   // write the selected profile through the same backup session
-	SkipTools   bool   // don't run claude/npm commands (MCP add, plugins, npm packages)
+	SkipTools   bool   // don't run claude/npm/winget commands (MCP add, plugins, npm packages, terminal tools)
 	DryRun      bool   // change nothing; Plan reports what Apply would do
 	Version     string
 	Out         io.Writer

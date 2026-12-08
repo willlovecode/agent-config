@@ -30,6 +30,9 @@ func (a *applier) terminal(_ []*catalog.Item) error {
 	if err := a.shellFiles(private); err != nil {
 		return err
 	}
+	if err := a.terminalTools(); err != nil {
+		return err
+	}
 	a.fontFollowUp()
 	return nil
 }

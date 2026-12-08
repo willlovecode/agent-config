@@ -168,11 +168,17 @@ read from `~/Code/workspace/terminal-home` only when `answers.use` is personal.
   optional: the files skip them when they are not installed. Known gap: if Git for Windows' own
   Terminal profile has not been written to settings.json yet (Terminal not started since
   Git was installed), Terminal later shows two Git Bash profiles.
+- Tools: `terminal/tools.json` is the shared tool list (hand-written, capture leaves it
+  alone; now starship and fzf, each with its winget id). A tool neither on PATH nor in
+  winget's per-user package folder is installed with `winget install --id <id> -e
+  --source winget --scope user`, so no admin (for starship winget then takes the
+  portable zip, not the machine-wide MSI). When winget is missing, blocked or fails,
+  apply carries on and the done screen gives the command with winget's last line as
+  the reason. Undo cannot uninstall; the backup lists only the installs that worked.
 - Font: not installed; the done screen lists it with its download source.
 - Undo restores every changed file and removes the created ones, through the usual
   backup.
-- Not built: installing starship and fzf, and the default shell deciding the shell rule
-  in the work AGENTS.md.
+- Not built: the default shell deciding the shell rule in the work AGENTS.md.
 
 Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
 `terminal/` common parts inside the work zip.
@@ -239,8 +245,9 @@ context_budget:
    part from `workspace/terminal-home` when the wizard is told this is a private device.
    **Built**; checked in a scratch home with company settings (apply, rerun, undo).
    6b. The lean Git Bash (start file, prompt, starship config) in capture and apply, and
-   the Git Bash profile pointed at it. **Built**; same scratch-home check, plus the lean
-   shell started there.
+   the Git Bash profile pointed at it, and the tools in `terminal/tools.json` installed
+   per user with winget. **Built**; same scratch-home check, plus the lean shell started
+   there.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
 
 Each step ends with `agtk check` and the Go tests green.
