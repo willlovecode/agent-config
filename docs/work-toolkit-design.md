@@ -105,8 +105,11 @@ laptop, so `agtk analyze` always asks first.
 
 **At home: `agtk terminal capture`.** Built (`internal/terminal`). Reads the current
 setup into `terminal/` in this repo, for review before commit. Each common file may have
-a home part next to it (`*.home`, `windows-terminal.home.json`); `.gitignore` keeps
-those out of git. A rerun writes the same bytes and removes files it no longer writes.
+a home part (`*.home`, `windows-terminal.home.json`), written to `--home-out`: by default
+`terminal-home/` in the private `workspace` repo, with the same layout. `.gitignore`
+keeps home parts out of this repo in case `--home-out ""` puts them next to the common
+part. A rerun writes the same bytes and removes files it no longer writes, and any home
+part left in the common folder.
 
 | Source | Stored as | Notes |
 |---|---|---|
@@ -125,9 +128,11 @@ e-mail, the host aliases in `~/.ssh/config`, the project names in the workspace'
 are listed. A block or line that looks like a secret is stored nowhere and listed by
 file and line only.
 
-Two layers: the common part is what a work machine gets; a private device gets the
-common part plus the home part. Since this repo is public, the home part must live in
-a private place (open question below).
+Two layers: every machine, work ones included, gets the common part (the terminal
+config); a private device also gets the home part. The layers are separated by repo,
+not by branch or fork: a clone fetches every branch and a fork copies them all, so only
+a repo that is never cloned on a work machine (`workspace`, private) keeps the home part
+off it.
 
 **At work: Terminal stage in the wizard, then `agtk apply`.**
 
@@ -205,17 +210,14 @@ context_budget:
    still open.
 5. `agtk terminal capture` at home, then review what it captured. **Built**; the first
    capture is in `terminal/`, not committed until reviewed.
-6. Terminal stage and apply, with undo.
+6. Terminal stage and apply, with undo: the common part on every machine, plus the home
+   part from `workspace/terminal-home` when the wizard is told this is a private device.
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
 
 Each step ends with `agtk check` and the Go tests green.
 
 ## Open questions (defaults if unanswered)
 
-- Where does the home part live, so private devices get it and work machines never
-  do? Branches or forks of one repo do not separate it: a clone fetches every branch,
-  and a fork copies them all. Default: a folder in the private `workspace` repo
-  (`capture --home-out`), never cloned on a work machine.
 - Copilot in VS Code too, or only the CLI? Default: CLI only; VS Code reads
   repo-level files, which stay the projects' business.
 - Which repos may `analyze` read at work? Default: every git repo under the roots,

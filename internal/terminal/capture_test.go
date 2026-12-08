@@ -106,3 +106,31 @@ func sorted(s []string) []string {
 	sort.Strings(out)
 	return out
 }
+
+func TestCaptureWritesHomePartsOnlyToHomeOut(t *testing.T) {
+	home := t.TempDir()
+	write(t, filepath.Join(home, "Documents", "WindowsPowerShell", "Microsoft.PowerShell_profile.ps1"),
+		"Set-Alias g git\n. "+filepath.Join(home, "x.ps1")+"\n")
+	out := filepath.Join(t.TempDir(), "public")
+	homeOut := filepath.Join(t.TempDir(), "private")
+	o := Options{Home: home, Out: out, Filter: NewFilter(home, nil)}
+	if _, err := Capture(o); err != nil { // an earlier capture left its home part in out
+		t.Fatal(err)
+	}
+
+	o.HomeOut = homeOut
+	report, err := Capture(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel := "powershell/WindowsPowerShell/Microsoft.PowerShell_profile.ps1"
+	if got := readTree(t, out); !reflect.DeepEqual(got, map[string]string{rel: "Set-Alias g git\n"}) {
+		t.Errorf("public folder = %v", got)
+	}
+	if got := readTree(t, homeOut); len(got) != 1 || !strings.Contains(got[rel+".home"], "x.ps1") {
+		t.Errorf("private folder = %v", got)
+	}
+	if !reflect.DeepEqual(report.Files, []string{rel}) || !reflect.DeepEqual(report.HomeFiles, []string{rel + ".home"}) {
+		t.Errorf("report files = %v, home files = %v", report.Files, report.HomeFiles)
+	}
+}

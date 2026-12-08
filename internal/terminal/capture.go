@@ -17,12 +17,14 @@ type Options struct {
 	Documents  string // defaults to Home\Documents
 	WTSettings string // Windows Terminal's settings.json, "" when there is none
 	Out        string
+	HomeOut    string // where the home parts go; "" puts them next to the common part in Out
 	Filter     *Filter
 }
 
 type Report struct {
-	Files []string // written, relative to Out with forward slashes, sorted
-	Notes []Note
+	Files     []string // written, relative to Out with forward slashes, sorted
+	HomeFiles []string // written, relative to HomeOut; empty without HomeOut
+	Notes     []Note
 }
 
 var (
@@ -90,27 +92,47 @@ func Capture(o Options) (*Report, error) {
 		return nil, err
 	}
 
-	for _, rel := range outputs() { // left by an earlier capture, now empty or gone
+	separate := o.HomeOut != "" && filepath.Clean(o.HomeOut) != filepath.Clean(o.Out)
+	dir := func(rel string) string {
+		if separate && isHome(rel) {
+			return o.HomeOut
+		}
+		return o.Out
+	}
+	for _, rel := range outputs() { // left by an earlier capture, now empty, gone or moved
+		var stale []string
 		if _, ok := files[rel]; !ok {
-			err := os.Remove(filepath.Join(o.Out, filepath.FromSlash(rel)))
-			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			stale = append(stale, filepath.Join(dir(rel), filepath.FromSlash(rel)))
+		}
+		if separate && isHome(rel) { // the common folder never keeps a home part
+			stale = append(stale, filepath.Join(o.Out, filepath.FromSlash(rel)))
+		}
+		for _, path := range stale {
+			if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				return nil, err
 			}
 		}
 	}
 	for rel, text := range files {
-		path := filepath.Join(o.Out, filepath.FromSlash(rel))
+		path := filepath.Join(dir(rel), filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return nil, err
 		}
 		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
 			return nil, err
 		}
-		r.Files = append(r.Files, rel)
+		if dir(rel) == o.Out {
+			r.Files = append(r.Files, rel)
+		} else {
+			r.HomeFiles = append(r.HomeFiles, rel)
+		}
 	}
 	sort.Strings(r.Files)
+	sort.Strings(r.HomeFiles)
 	return r, nil
 }
+
+func isHome(rel string) bool { return strings.HasSuffix(rel, ".home") || rel == wtHomeFile }
 
 // outputs is every file Capture can write, relative to Out.
 func outputs() []string {

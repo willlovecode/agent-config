@@ -14,13 +14,20 @@ import (
 
 func runTerminal(args []string) error {
 	if len(args) == 0 || args[0] != "capture" {
-		return fmt.Errorf("usage: agtk terminal capture [--out DIR] [--projects FILE] [--marker REGEXP]...")
+		return fmt.Errorf("usage: agtk terminal capture [--out DIR] [--home-out DIR] [--projects FILE] [--marker REGEXP]...")
 	}
 	h := home()
 	fs := flag.NewFlagSet("terminal capture", flag.ExitOnError)
 	out := fs.String("out", "terminal", "folder to write the captured setup to")
 	projects := fs.String("projects", filepath.Join(h, "Code", "workspace", "projects.md"),
 		"projects.md whose project names count as personal (skipped when missing)")
+	workspace := filepath.Join(h, "Code", "workspace")
+	homeOutDefault := ""
+	if _, err := os.Stat(workspace); err == nil {
+		homeOutDefault = filepath.Join(workspace, "terminal-home")
+	}
+	homeOut := fs.String("home-out", homeOutDefault,
+		"private folder for the home parts, for private devices only (\"\": next to the common part)")
 	var markers rootList
 	fs.Var(&markers, "marker", "regexp for more personal text, moved to the home part (repeatable)")
 	fs.Parse(args[1:])
@@ -41,13 +48,19 @@ func runTerminal(args []string) error {
 			break
 		}
 	}
-	r, err := terminal.Capture(terminal.Options{Home: h, WTSettings: wt, Out: *out, Filter: f})
+	r, err := terminal.Capture(terminal.Options{Home: h, WTSettings: wt, Out: *out, HomeOut: *homeOut, Filter: f})
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Wrote %d files to %s:\n", len(r.Files), *out)
+	fmt.Printf("Common part (every machine), %d files in %s:\n", len(r.Files), *out)
 	for _, name := range r.Files {
 		fmt.Println("  " + name)
+	}
+	if len(r.HomeFiles) > 0 {
+		fmt.Printf("\nHome part (private devices only), %d files in %s:\n", len(r.HomeFiles), *homeOut)
+		for _, name := range r.HomeFiles {
+			fmt.Println("  " + name)
+		}
 	}
 	if len(r.Notes) > 0 {
 		fmt.Println("\nNot in the common part:")
@@ -63,7 +76,7 @@ func runTerminal(args []string) error {
 		}
 		fmt.Printf("  %-60s %s%s\n", where, n.Kind, why)
 	}
-	fmt.Printf("\nRead the files before committing them; *.home files stay on this machine.\n")
+	fmt.Printf("\nRead the files before committing them. Never copy the home part to a work machine.\n")
 	return nil
 }
 
