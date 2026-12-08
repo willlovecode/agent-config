@@ -21,6 +21,8 @@ only at max, so for the other efforts FrontierCode stays the reading.
 | explore | Haiku 5.5 at medium | `scout` agent |
 | research | Sonnet 5.5 at high | Main session |
 
+> Reading: FrontierCode 1.1 (2026-11-27), checked against Artificial Analysis (2026-12-08). Pick the cheapest setting that scores near the top for the role. Never use Opus at low, high, xhigh or max, Sonnet at low, medium, xhigh or max, or Haiku at xhigh or max: each is beaten on score and cost by another setting. A second opinion is worth more from another vendor.
+
 - Opus at medium is the strongest Claude setting per task on FrontierCode: the top
   score of the board, 54.6% at $0.80 a task. Nothing Claude above it is worth its cost.
 - Sonnet at high is the daily default to save subscription limit, not because it wins.
@@ -47,16 +49,17 @@ Order and plan rules are in `plans.md`. Take a fallback only from plans the user
 
 | Role | Use | Fallback |
 |---|---|---|
-| explore | Haiku 5.5 medium (`scout`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| routine | Sonnet 5.5 high | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| implement | Sonnet 5.5 high (`implement`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| hard | Opus 5.5 medium | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| review | Opus 5.5 medium (`review`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| mechanical | Haiku 5.5 medium (`mechanic`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
-| research | Sonnet 5.5 high | Antigravity, then Copilot as in `copilot.md` |
+| explore | Haiku 5.5 medium (`scout`) | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| routine | Sonnet 5.5 high | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| implement | Sonnet 5.5 high (`implement`) | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| hard | Opus 5.5 medium | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| review | Opus 5.5 medium (`review`) | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| mechanical | Haiku 5.5 medium (`mechanic`) | Copilot with its own role table (`auto` on Free or Student), then Antigravity |
+| research | Sonnet 5.5 high | Antigravity, then Copilot with its own role table |
 
-When a limit is hit: run the `handoff` skill, then continue in the fallback tool. With a
-ChatGPT plan, Codex (`codex.md`) comes last.
+> When a limit is hit, run the `handoff` skill, then continue in the fallback tool. Say which reading a model choice is based on.
+
+With a ChatGPT plan, Codex (`codex.md`) comes last.
 
 ## Model ids and efforts (read 2026-12-08)
 

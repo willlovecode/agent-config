@@ -34,7 +34,8 @@ on Linux and macOS.
 1. Build the core text (`common.md`, "Building the instruction text").
 2. Routing text: in the profile text, replace the "Model choice" section's body with the
    "## Roles" table of `routing/claude-code.md`, then a blank line, then its
-   "## Fallbacks" table; keep the `## Model choice` heading. This is the only routing
+   "## Fallbacks" table, each followed by the lines of its section that start with `> `
+   (without the `> `); keep the `## Model choice` heading. This is the only routing
    text: add no separate "Model routing" marker block (agtk's, in `common.md`, is
    history).
 3. Write it with the Markdown merge rules. CLAUDE.md stands alone: it does not

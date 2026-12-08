@@ -138,7 +138,7 @@ Every harness gets the same core text. Build it like this (agtk's
    1. `base/AGENTS.md` (catalog item `instructions-base`).
    2. `profiles/<profile>/AGENTS.md` (the profile's `instructions` file). Its "Model
       choice" section gets the routing text the harness file names: Claude Code the
-      "## Roles" and "## Fallbacks" tables of `routing/claude-code.md`, Codex and Copilot
+      "## Roles" and "## Fallbacks" tables (and their `> ` rule lines) of `routing/claude-code.md`, Codex and Copilot
       the "## Roles" table of their `routing/<harness>.md`, Gemini none.
    3. The shell rule, if any (below).
    4. The git-guard text, where the harness file says so (below).

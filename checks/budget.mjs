@@ -85,7 +85,15 @@ function roles(harness) {
   for (const l of lines) {
     if (/^## /.test(l)) inside = /^## (Roles|Fallbacks)\b/.test(l);
     else if (/^#/.test(l)) inside = false;
-    else if (inside && l.startsWith("|")) rows.push(l);
+    else if (inside && l.startsWith("|")) {
+      // A blank line between two tables, so they do not render as one.
+      if (rows.length > 1 && /^\|[-| ]+\|$/.test(l) && rows[rows.length - 1] !== "") rows.splice(rows.length - 1, 0, "");
+      rows.push(l);
+    } else if (inside && l.startsWith("> ")) {
+      // A "> " line is a rule the instructions carry with the tables.
+      if (rows.length && rows[rows.length - 1].startsWith("|")) rows.push("");
+      rows.push(l.slice(2));
+    }
   }
   return `## Model choice\n${rows.join("\n")}`;
 }
