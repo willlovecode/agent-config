@@ -43,14 +43,7 @@ var secretRe = regexp.MustCompile(`(?i)(passw\w*|secret|token|api[_-]?key|creden
 // the user name, e-mail addresses, the git identity and the extra regexps as personal.
 func NewFilter(home string, extra []string, identity ...string) *Filter {
 	f := &Filter{}
-	add := func(pattern, why string) {
-		if re, err := regexp.Compile(pattern); err == nil {
-			f.personal = append(f.personal, struct {
-				re  *regexp.Regexp
-				why string
-			}{re, why})
-		}
-	}
+	add := f.add
 	if home != "" {
 		win := filepath.Clean(home)
 		slash := strings.ReplaceAll(win, `\`, "/")
@@ -90,3 +83,56 @@ func (f *Filter) Personal(text string) string {
 
 // Secret reports text that may hold a credential.
 func (f *Filter) Secret(text string) bool { return secretRe.MatchString(text) }
+
+// AddNames treats each name as a personal word. Names under 3 letters are skipped:
+// "vs" or "pf" would also match ordinary text.
+func (f *Filter) AddNames(why string, names []string) {
+	for _, n := range names {
+		if len(n) >= 3 {
+			f.add(`(?i)\b`+regexp.QuoteMeta(n)+`\b`, why)
+		}
+	}
+}
+
+func (f *Filter) add(pattern, why string) {
+	if re, err := regexp.Compile(pattern); err == nil {
+		f.personal = append(f.personal, struct {
+			re  *regexp.Regexp
+			why string
+		}{re, why})
+	}
+}
+
+// SSHHosts returns the host aliases named in an ssh config, without patterns.
+func SSHHosts(config string) []string {
+	var hosts []string
+	for _, line := range strings.Split(config, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || !strings.EqualFold(fields[0], "Host") {
+			continue
+		}
+		for _, h := range fields[1:] {
+			if !strings.ContainsAny(h, "*?!") {
+				hosts = append(hosts, h)
+			}
+		}
+	}
+	return hosts
+}
+
+// ProjectNames returns the first column of every table in projects.md.
+func ProjectNames(md string) []string {
+	var names []string
+	for _, line := range strings.Split(md, "\n") {
+		cells := strings.Split(strings.TrimSpace(line), "|")
+		if len(cells) < 3 || cells[0] != "" {
+			continue
+		}
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`[]")
+		if name == "" || name == "Project" || strings.Trim(name, "-: ") == "" {
+			continue
+		}
+		names = append(names, name)
+	}
+	return names
+}

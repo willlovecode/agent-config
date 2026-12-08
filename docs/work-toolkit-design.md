@@ -119,10 +119,15 @@ those out of git. A rerun writes the same bytes and removes files it no longer w
 
 The personal-data filter matches the home folder (Windows, slash, Git Bash and
 JSON-escaped spellings), the user name, e-mail addresses, the global git name and
-e-mail, and `--marker` regexps (pass the `build-work-kit.ps1` list). Hits move to the
-home part and are listed. A block or line that looks like a secret is stored nowhere
-and listed by file and line only. SSH config and the home projects are not captured
-at all, since the work laptop does not need them.
+e-mail, the host aliases in `~/.ssh/config`, the project names in the workspace's
+`projects.md` (`--projects`; names under 3 letters such as `vs` are skipped), and
+`--marker` regexps (pass the `build-work-kit.ps1` list). Hits move to the home part and
+are listed. A block or line that looks like a secret is stored nowhere and listed by
+file and line only.
+
+Two layers: the common part is what a work machine gets; a private device gets the
+common part plus the home part. Since this repo is public, the home part must live in
+a private place (open question below).
 
 **At work: Terminal stage in the wizard, then `agtk apply`.**
 
@@ -207,6 +212,10 @@ Each step ends with `agtk check` and the Go tests green.
 
 ## Open questions (defaults if unanswered)
 
+- Where does the home part live, so private devices get it and work machines never
+  do? Branches or forks of one repo do not separate it: a clone fetches every branch,
+  and a fork copies them all. Default: a folder in the private `workspace` repo
+  (`capture --home-out`), never cloned on a work machine.
 - Copilot in VS Code too, or only the CLI? Default: CLI only; VS Code reads
   repo-level files, which stay the projects' business.
 - Which repos may `analyze` read at work? Default: every git repo under the roots,

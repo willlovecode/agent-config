@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/willlovecode/agent-config/internal/analyze"
@@ -13,16 +14,26 @@ import (
 
 func runTerminal(args []string) error {
 	if len(args) == 0 || args[0] != "capture" {
-		return fmt.Errorf("usage: agtk terminal capture [--out DIR] [--marker REGEXP]...")
+		return fmt.Errorf("usage: agtk terminal capture [--out DIR] [--projects FILE] [--marker REGEXP]...")
 	}
+	h := home()
 	fs := flag.NewFlagSet("terminal capture", flag.ExitOnError)
 	out := fs.String("out", "terminal", "folder to write the captured setup to")
+	projects := fs.String("projects", filepath.Join(h, "Code", "workspace", "projects.md"),
+		"projects.md whose project names count as personal (skipped when missing)")
 	var markers rootList
 	fs.Var(&markers, "marker", "regexp for more personal text, moved to the home part (repeatable)")
 	fs.Parse(args[1:])
 
-	h := home()
 	f := terminal.NewFilter(h, markers, gitIdentity()...)
+	if b, err := os.ReadFile(filepath.Join(h, ".ssh", "config")); err == nil {
+		f.AddNames("ssh host", terminal.SSHHosts(string(b)))
+	}
+	if b, err := os.ReadFile(*projects); err == nil {
+		f.AddNames("project name", terminal.ProjectNames(string(b)))
+	} else {
+		fmt.Printf("No %s; project names are not filtered.\n", *projects)
+	}
 	wt := ""
 	for _, p := range analyze.WindowsTerminalSettings(os.Getenv("LOCALAPPDATA")) {
 		if _, err := os.Stat(p); err == nil {

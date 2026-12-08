@@ -41,9 +41,10 @@ const usage = `agtk %s: sets up Claude Code, Codex, Gemini CLI / Antigravity and
                                    collect the kind of work done here (repos, your own commits, tools,
                                    terminal) into analysis.json, then, after asking, let Copilot CLI
                                    (claude-sonnet-5.5, no tools) read it so the wizard can pre-fill answers
-  agtk terminal capture [--out terminal] [--marker REGEXP]...
+  agtk terminal capture [--out terminal] [--projects FILE] [--marker REGEXP]...
                                    copy this machine's Windows Terminal look, PowerShell and Bash
-                                   profiles and git config into a folder; personal lines go to *.home
+                                   profiles and git config into a folder; personal lines (home paths,
+                                   git identity, ssh hosts, project names) go to *.home
                                    files, lines that may hold a secret are left out and listed
   agtk recommend [--profile ...]   catalog recommendations for this machine and the profile's answers
   agtk project add-checks <dir> "<command>" [--timeout 300]
