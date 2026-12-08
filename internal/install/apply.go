@@ -41,6 +41,11 @@ type Options struct {
 	DryRun      bool   // change nothing; Plan reports what Apply would do
 	Version     string
 	Out         io.Writer
+
+	Terminal     fs.FS  // the common part of the captured terminal setup (terminal/ in this repo)
+	TerminalHome string // the home part; used on private devices only (answers.use personal)
+	LocalAppData string // where Windows Terminal keeps its settings
+	Documents    string // where PowerShell keeps its profiles; defaults to Home/Documents
 }
 
 // StateDir is where agtk keeps its own binary, backups and state.
@@ -152,7 +157,7 @@ func run(o Options) (*applier, error) {
 		a.say("Backup: %s", a.s.dir)
 	}
 
-	steps := []func([]*catalog.Item) error{a.binary, a.instructions, a.codexConfig, a.claudeConfig, a.copilotAgents, a.skills, a.tools}
+	steps := []func([]*catalog.Item) error{a.binary, a.instructions, a.codexConfig, a.claudeConfig, a.copilotAgents, a.skills, a.tools, a.terminal}
 	for _, step := range steps {
 		if err := step(items); err != nil {
 			return nil, err

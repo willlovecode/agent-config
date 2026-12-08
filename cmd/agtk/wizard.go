@@ -87,8 +87,8 @@ func wizardMain(args []string, in, out *os.File) error {
 			}
 			p = p.At(path)
 		}
-		return install.Options{Home: h, Assets: agentconfig.Assets, Catalog: cat, Profile: p, Policy: rules, Tier: scan.PolicyOnly().Tier,
-			Exe: exe, SaveProfile: save, SkipTools: *skipTools, Version: version, Out: out}, nil
+		return withTerminal(install.Options{Home: h, Assets: agentconfig.Assets, Catalog: cat, Profile: p, Policy: rules, Tier: scan.PolicyOnly().Tier,
+			Exe: exe, SaveProfile: save, SkipTools: *skipTools, Version: version, Out: out}), nil
 	}
 	plan := func(p *profile.Profile, save bool) ([]install.Change, error) {
 		options, err := opts(p, save, io.Discard)

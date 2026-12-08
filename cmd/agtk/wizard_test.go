@@ -261,7 +261,7 @@ func TestWizardFallsBackToPlainWithoutTerminal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Agent Toolkit Setup", "[1/6] System", "Nothing was written"} {
+	for _, want := range []string{"Agent Toolkit Setup", "[1/7] System", "Nothing was written"} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("plain output lacks %q:\n%s", want, b)
 		}
@@ -271,5 +271,20 @@ func TestWizardFallsBackToPlainWithoutTerminal(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "home")); !os.IsNotExist(err) {
 		t.Errorf("quitting wrote to the home folder: %v", err)
+	}
+}
+
+func TestDocumentsMustLieUnderTheHomeBeingSetUp(t *testing.T) {
+	home := filepath.Join("C:", "Users", "someone")
+	oneDrive := filepath.Join(home, "OneDrive - Company", "Documents")
+	if got := documentsUnder(home, oneDrive); got != oneDrive {
+		t.Errorf("a redirected Documents folder under the home = %q", got)
+	}
+	// A run with a scratch home must not touch the real user's profile.
+	if got := documentsUnder(filepath.Join("C:", "scratch", "home"), oneDrive); got != filepath.Join("C:", "scratch", "home", "Documents") {
+		t.Errorf("scratch home = %q", got)
+	}
+	if got := documentsUnder(home, ""); got != filepath.Join(home, "Documents") {
+		t.Errorf("unknown Documents = %q", got)
 	}
 }

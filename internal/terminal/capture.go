@@ -136,19 +136,9 @@ func isHome(rel string) bool { return strings.HasSuffix(rel, ".home") || rel == 
 
 // outputs is every file Capture can write, relative to Out.
 func outputs() []string {
-	rels := []string{"git/.gitconfig", wtFile, wtHomeFile, "fonts.json"}
-	for _, ed := range psEditions {
-		for _, name := range psProfiles {
-			rels = append(rels, "powershell/"+ed+"/"+name)
-		}
-	}
-	for _, name := range bashFiles {
-		rels = append(rels, "bash/"+name)
-	}
-	for _, rel := range rels[:] {
-		if rel != wtFile && rel != wtHomeFile && rel != "fonts.json" {
-			rels = append(rels, rel+".home")
-		}
+	rels := []string{wtFile, wtHomeFile, "fonts.json"}
+	for _, rel := range Scripts() {
+		rels = append(rels, rel, rel+".home")
 	}
 	return rels
 }
@@ -204,4 +194,19 @@ func readText(path string) (string, bool, error) {
 		return "", false, err
 	}
 	return string(b), true, nil
+}
+
+// Scripts lists the shell files capture may write, relative to its out folder:
+// PowerShell profiles, then the Bash files, then the git config.
+func Scripts() []string {
+	var rels []string
+	for _, ed := range psEditions {
+		for _, name := range psProfiles {
+			rels = append(rels, "powershell/"+ed+"/"+name)
+		}
+	}
+	for _, name := range bashFiles {
+		rels = append(rels, "bash/"+name)
+	}
+	return append(rels, "git/.gitconfig")
 }

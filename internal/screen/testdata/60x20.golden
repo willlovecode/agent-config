@@ -1,5 +1,5 @@
 ===== system
-             agtk setup | step 1 of 6 | System
+             agtk setup | step 1 of 7 | System
 
    This is the agtk setup wizard. It will ask you a few
   questions and set up Claude Code, Codex and Gemini CLI
@@ -14,7 +14,7 @@
 
 Choice [ynq] (Enter = y): 
 ===== system-result
-             agtk setup | step 1 of 6 | System
+             agtk setup | step 1 of 7 | System
 
                        System check
    System check complete. windows/amd64, 12 CPU threads,
@@ -32,7 +32,7 @@ Choice [ynq] (Enter = y):
 
 Choice [ybrq] (Enter = y): 
 ===== profile-use
-            agtk setup | step 2 of 6 | Profile
+            agtk setup | step 2 of 7 | Profile
 
                   Who is this setup for?
      Your profile sets which components and models are
@@ -50,7 +50,7 @@ Choice [ybrq] (Enter = y):
 
 Choice [12?brq] (Enter = 1): 
 ===== work
-     agtk setup | step 2 of 6 | Profile | page 1 of 3
+     agtk setup | step 2 of 7 | Profile | page 1 of 3
 
                     What kind of work?
    These choices help agtk recommend components for your
@@ -71,7 +71,7 @@ Choice [12?brq] (Enter = 1):
   (q)  Quit and do nothing.
 Choice [1-6y?nbrq] (Enter = y): 
 ===== languages
-     agtk setup | step 2 of 6 | Profile | page 1 of 3
+     agtk setup | step 2 of 7 | Profile | page 1 of 3
 
                Which languages and runtimes?
    These choices help agtk recommend components for your
@@ -92,7 +92,7 @@ Choice [1-6y?nbrq] (Enter = y):
   (q)  Quit and do nothing.
 Choice [1-6y?nbrq] (Enter = y): 
 ===== languages-page-2
-     agtk setup | step 2 of 6 | Profile | page 2 of 3
+     agtk setup | step 2 of 7 | Profile | page 2 of 3
 
                Which languages and runtimes?
    These choices help agtk recommend components for your
@@ -113,7 +113,7 @@ Choice [1-6y?nbrq] (Enter = y):
   (q)  Quit and do nothing.
 Choice [1-5y?npbrq] (Enter = y): 
 ===== tools
-             agtk setup | step 3 of 6 | Models
+             agtk setup | step 3 of 7 | Models
 
            Which agent tools will you configure?
      Detected clients start checked. Select others to
@@ -132,7 +132,7 @@ Choice [1-5y?npbrq] (Enter = y):
 
 Choice [1-4y?brq] (Enter = y): 
 ===== tools-blocked
-             agtk setup | step 3 of 6 | Models
+             agtk setup | step 3 of 7 | Models
 
            Which agent tools will you configure?
      Detected clients start checked. Select others to
@@ -152,7 +152,7 @@ Choice [1-4y?brq] (Enter = y):
   Select at least one agent tool to continue.
 Choice [1-4y?brq] (Enter = y): 
 ===== plans
-      agtk setup | step 3 of 6 | Models | page 1 of 5
+      agtk setup | step 3 of 7 | Models | page 1 of 5
 
           Which AI plans or accounts do you have?
   Select accounts, or continue with none to keep current
@@ -172,7 +172,7 @@ Choice [1-4y?brq] (Enter = y):
   (q)  Quit and do nothing.
 Choice [1-6y?nbrq] (Enter = y): 
 ===== plans-details
-             agtk setup | step 3 of 6 | Models
+             agtk setup | step 3 of 7 | Models
 
                         Claude Pro
 
@@ -188,7 +188,7 @@ Choice [1-6y?nbrq] (Enter = y):
 
 Choice [bq] (Enter = b): 
 ===== models
-             agtk setup | step 3 of 6 | Models
+             agtk setup | step 3 of 7 | Models
 
         Which models can you use on those accounts?
   Confirm available models, or continue with none to keep
@@ -207,7 +207,7 @@ Choice [bq] (Enter = b):
 
 Choice [1-3y?brq] (Enter = y): 
 ===== routing
-      agtk setup | step 3 of 6 | Models | page 3 of 4
+      agtk setup | step 3 of 7 | Models | page 3 of 4
 
                 How should tasks be routed?
   Preview each preset's routes, costs, limits and speeds.
@@ -226,8 +226,50 @@ Choice [1-3y?brq] (Enter = y):
   (r)  Restart from the beginning.
   (q)  Quit and do nothing.
 Choice [1?npbrq] (Enter = 1): 
+===== terminal
+            agtk setup | step 4 of 7 | Terminal
+
+                   Set up the terminal?
+    The same terminal on every machine. A company setup
+                 never gets the home part.
+
+  (1)  Yes.  (default)
+       Windows Terminal colors, font and key bindings,
+         shell profiles and git settings from the
+         captured setup.
+       The machine's own profiles stay; one added line
+         loads the shared part. A personal setup also
+         gets the home part.
+  (2)  No.
+       Leave the terminal as it is.
+
+  (?)  Describe a choice.   (b)  Back.
+  (r)  Restart from the beginning.
+  (q)  Quit and do nothing.
+Choice [12?brq] (Enter = 1): 
+===== default-shell
+            agtk setup | step 4 of 7 | Terminal
+
+         Which shell should Windows Terminal open?
+       New Windows Terminal tabs open this profile.
+
+  (1)  Git Bash.
+       Comes with Git for Windows.
+  (2)  Windows PowerShell.  (default)
+       PowerShell 5.1, on every Windows machine.
+  (3)  PowerShell 7.
+       Needs PowerShell 7 installed.
+  (4)  Command Prompt.
+       cmd.exe.
+
+  (?)  Describe a choice.
+  (b)  Back.
+  (r)  Restart from the beginning.
+  (q)  Quit and do nothing.
+
+Choice [1-4?brq] (Enter = 2): 
 ===== save
-             agtk setup | step 5 of 6 | Review
+             agtk setup | step 6 of 7 | Review
 
       Save your choices as a profile for agtk apply?
    A saved profile lets you repeat this setup later with
@@ -241,7 +283,7 @@ Choice [1?npbrq] (Enter = 1):
 
 Choice [ynbrq] (Enter = y): 
 ===== confirm
-             agtk setup | step 5 of 6 | Review
+             agtk setup | step 6 of 7 | Review
 
                       Ready to apply?
   This is exactly what will be written. Close the clients
@@ -260,7 +302,7 @@ Choice [ynbrq] (Enter = y):
 
 Choice [ybrq]: 
 ===== done
-             agtk setup | step 6 of 6 | Apply
+             agtk setup | step 7 of 7 | Apply
 
                       Setup complete
 

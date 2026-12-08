@@ -70,6 +70,13 @@ func (w *Wizard) ReviewDetails(p *profile.Profile) []string {
 	for _, project := range p.ProjectItems {
 		out = append(out, "Project: "+project.Project, "  Skills: "+strings.Join(project.Items, ", "))
 	}
+	if a.Terminal == "on" {
+		home := "home part included (personal setup)"
+		if a.Use != "personal" {
+			home = "no home part (company setup)"
+		}
+		out = append(out, "Terminal: opens "+a.DefaultShell+"; Windows Terminal look, shell profiles and git settings; "+home)
+	}
 	if len(w.Scan.Programs) > 0 {
 		for _, tool := range a.Tools {
 			if w.Scan.Find(tool) == nil {

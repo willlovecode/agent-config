@@ -9,7 +9,7 @@ import (
 )
 
 func SetupStages() []Stage {
-	return []Stage{StageSystem, StageProfile, StageModels, StageItems, StageReview, StageApply}
+	return []Stage{StageSystem, StageProfile, StageModels, StageTerminal, StageItems, StageReview, StageApply}
 }
 
 // SetupQuestions groups the choices for the installer. Access comes
@@ -38,10 +38,16 @@ func (w *Wizard) SetupQuestions(stage Stage) []*Question {
 				}
 			}
 		}
+	case StageTerminal:
+		out = w.Questions(StageTerminal)
 	}
 	for _, q := range out {
 		q.Options = groupOptions(q.Options, q.ID == "stacks" || q.ID == "frameworks")
 		switch q.ID {
+		case "terminal":
+			q.Hint = "The same terminal on every machine. A company setup never gets the home part."
+		case "default_shell":
+			q.Hint = "New Windows Terminal tabs open this profile."
 		case "tools":
 			q.Hint = "Select clients to configure now. You can install them later."
 			if len(w.Scan.Programs) > 0 {

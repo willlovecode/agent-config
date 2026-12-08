@@ -166,8 +166,12 @@ func (s *Session) step(dir int) {
 		s.to(kQuestion)
 	case dir > 0 && s.stage == wizard.StageProfile:
 		s.enterQuestions(wizard.StageModels, false)
+	case dir > 0 && s.stage == wizard.StageModels:
+		s.enterQuestions(wizard.StageTerminal, false)
 	case dir > 0:
 		s.to(kItems)
+	case s.stage == wizard.StageTerminal:
+		s.enterQuestions(wizard.StageModels, true)
 	case s.stage == wizard.StageModels:
 		s.enterQuestions(wizard.StageProfile, true)
 	case s.discovered:
@@ -186,7 +190,7 @@ func (s *Session) back() {
 	case kQuestion:
 		s.step(-1)
 	case kItems:
-		s.enterQuestions(wizard.StageModels, true)
+		s.enterQuestions(wizard.StageTerminal, true)
 	case kReview:
 		s.to(kItems)
 	case kSave:

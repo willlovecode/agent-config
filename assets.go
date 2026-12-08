@@ -4,5 +4,5 @@ package agentconfig
 
 import "embed"
 
-//go:embed catalog base all:packs enforcement/codex-rules skills/baseline.json
+//go:embed catalog base all:packs enforcement/codex-rules skills/baseline.json all:terminal
 var Assets embed.FS

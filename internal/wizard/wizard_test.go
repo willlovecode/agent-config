@@ -628,3 +628,75 @@ func TestToolsQuestionOffersGemini(t *testing.T) {
 		t.Errorf("an answers file without gemini must not gain it: %v %v", err, w.Values("tools"))
 	}
 }
+
+func TestTerminalStageDefaultsFromAnalysisOrScanAndIsSaved(t *testing.T) {
+	w := newWizard(t) // fakeScan has no git, so no Git Bash
+	if got := w.Answers(); got.Terminal != "on" || got.DefaultShell != "Windows PowerShell" {
+		t.Errorf("answers without git = %q, %q", got.Terminal, got.DefaultShell)
+	}
+	if qs := w.Questions(StageTerminal); len(qs) != 2 || qs[0].ID != "terminal" || qs[1].ID != "default_shell" {
+		t.Fatalf("Terminal stage questions = %v", qs)
+	}
+
+	withGit := newWizard(t)
+	s := fakeScan()
+	s.Programs = append(s.Programs, &scan.Program{Name: "git", Fact: "git", Version: "2.50.0"})
+	withGit.SetScan(s)
+	if got := withGit.Answers().DefaultShell; got != "Git Bash" {
+		t.Errorf("default shell with git = %q", got)
+	}
+
+	read := newWizard(t)
+	a := readingAnalysis(time.Hour)
+	a.Reading.Terminal.DefaultShell = "PowerShell"
+	read.SetAnalysis(a)
+	if got := read.Answers().DefaultShell; got != "PowerShell" {
+		t.Errorf("default shell from the analysis = %q", got)
+	}
+	a.Reading.Terminal.DefaultShell = "fish"
+	odd := newWizard(t)
+	odd.SetAnalysis(a)
+	if got := odd.Answers().DefaultShell; got != "Windows PowerShell" {
+		t.Errorf("an unknown shell from the analysis must be ignored, got %q", got)
+	}
+
+	w.Set(w.Questions(StageTerminal)[0], "off")
+	if got := w.Answers(); got.Terminal != "off" || got.DefaultShell != "" {
+		t.Errorf("answers with the terminal off = %q, %q", got.Terminal, got.DefaultShell)
+	}
+}
+
+func TestTerminalAnswersLoadAndOldFilesLeaveTheTerminalAlone(t *testing.T) {
+	w := newWizard(t)
+	if err := w.Load(&profile.Profile{Answers: profile.Answers{Use: "personal", Terminal: "on", DefaultShell: "PowerShell"}}); err != nil {
+		t.Fatal(err)
+	}
+	w.SetScan(fakeScan())
+	if got := w.Answers(); got.Terminal != "on" || got.DefaultShell != "PowerShell" {
+		t.Errorf("loaded answers = %q, %q", got.Terminal, got.DefaultShell)
+	}
+
+	old := newWizard(t)
+	if err := old.Load(&profile.Profile{Answers: profile.Answers{Use: "personal"}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := old.Answers().Terminal; got != "off" {
+		t.Errorf("a profile from before the Terminal stage must not turn it on, got %q", got)
+	}
+}
+
+func TestReviewNamesTheTerminalSetup(t *testing.T) {
+	w := newWizard(t)
+	details := strings.Join(w.ReviewDetails(w.Profile()), "\n")
+	if !strings.Contains(details, "Terminal: opens Windows PowerShell") || !strings.Contains(details, "home part included (personal setup)") {
+		t.Errorf("review details:\n%s", details)
+	}
+	w.Set(w.Questions(StageProfile)[0], "company")
+	if details := strings.Join(w.ReviewDetails(w.Profile()), "\n"); !strings.Contains(details, "no home part (company setup)") {
+		t.Errorf("company review details:\n%s", details)
+	}
+	w.Set(w.Questions(StageTerminal)[0], "off")
+	if details := strings.Join(w.ReviewDetails(w.Profile()), "\n"); strings.Contains(details, "Terminal:") {
+		t.Errorf("terminal off, yet:\n%s", details)
+	}
+}

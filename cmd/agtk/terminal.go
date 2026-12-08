@@ -3,13 +3,18 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
+	"sync"
 
+	agentconfig "github.com/willlovecode/agent-config"
 	"github.com/willlovecode/agent-config/internal/analyze"
+	"github.com/willlovecode/agent-config/internal/install"
 	"github.com/willlovecode/agent-config/internal/terminal"
 )
 
@@ -101,4 +106,37 @@ func gitIdentity() []string {
 		}
 	}
 	return ids
+}
+
+// withTerminal adds what the terminal step needs: the embedded common part, the home
+// part from the private workspace repo, and where Windows keeps the settings.
+func withTerminal(o install.Options) install.Options {
+	if sub, err := fs.Sub(agentconfig.Assets, "terminal"); err == nil {
+		o.Terminal = sub
+	}
+	o.TerminalHome = filepath.Join(o.Home, "Code", "workspace", "terminal-home")
+	o.LocalAppData = os.Getenv("LOCALAPPDATA")
+	o.Documents = documentsUnder(o.Home, windowsDocuments())
+	return o
+}
+
+// windowsDocuments is where Windows says Documents is. Company machines often move it to
+// OneDrive, and PowerShell reads its profile from there.
+var windowsDocuments = sync.OnceValue(func() string {
+	if runtime.GOOS == "windows" {
+		out, err := exec.Command("powershell.exe", "-NoProfile", "-Command", "[Environment]::GetFolderPath('MyDocuments')").Output()
+		if d := strings.TrimSpace(string(out)); err == nil {
+			return d
+		}
+	}
+	return ""
+})
+
+// documentsUnder keeps found only when it lies under home. Windows reports the real
+// user's folder even when home is a scratch folder, and a run there must not touch it.
+func documentsUnder(home, found string) string {
+	if rel, err := filepath.Rel(home, found); found != "" && err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+		return found
+	}
+	return filepath.Join(home, "Documents")
 }

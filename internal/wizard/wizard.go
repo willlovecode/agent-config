@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/willlovecode/agent-config/internal/analyze"
@@ -44,13 +45,14 @@ const (
 	StageProfile
 	StageWork
 	StageModels
+	StageTerminal
 	StageItems
 	StageReview
 	StageApply
 	StageCount
 )
 
-var stageNames = [StageCount]string{"System", "Profile", "Work", "Models", "Items", "Review", "Apply"}
+var stageNames = [StageCount]string{"System", "Profile", "Work", "Models", "Terminal", "Items", "Review", "Apply"}
 
 func (s Stage) String() string { return stageNames[s] }
 
@@ -110,6 +112,10 @@ func fromAnalysis(id string, def func(*Wizard) []string) func(*Wizard) []string 
 				v = w.reading.Stacks
 			case "frameworks":
 				v = w.reading.Frameworks
+			case "default_shell":
+				if d := w.reading.Terminal.DefaultShell; slices.Contains(shellNames, d) {
+					v = []string{d}
+				}
 			}
 			if len(v) > 0 {
 				return append([]string(nil), v...)
@@ -269,6 +275,10 @@ func (w *Wizard) Blocked(q *Question) string {
 func (w *Wizard) Answers() profile.Answers {
 	a := profile.Answers{
 		Use: w.One("use"), Tools: w.values["tools"], Stacks: append(append([]string(nil), w.values["stacks"]...), w.values["frameworks"]...), Work: w.values["work"],
+		Terminal: w.One("terminal"),
+	}
+	if terminalOn(w) {
+		a.DefaultShell = w.One("default_shell")
 	}
 	if routingOn(w) {
 		if !w.legacyRouting {
@@ -361,6 +371,14 @@ func (w *Wizard) Load(p *profile.Profile) error {
 		set["models"] = append(set["models"], m.Key())
 	}
 	w.answered["routing"] = true
+	// A file from before the Terminal stage leaves the terminal alone.
+	set["terminal"], w.answered["terminal"] = []string{"off"}, true
+	if a.Terminal != "" {
+		set["terminal"] = []string{a.Terminal}
+	}
+	if a.DefaultShell != "" {
+		set["default_shell"], w.answered["default_shell"] = []string{a.DefaultShell}, true
+	}
 	if setup != nil {
 		set["routing"] = []string{setup.Preset.ID}
 	}

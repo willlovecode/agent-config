@@ -50,12 +50,12 @@ func TestPlainInstall(t *testing.T) {
 	// Consent and results, Profile, back from Work, then choose a language.
 	input := "\n\n\n<\n\n\n/Python\n1\n" +
 		// Frameworks, clients, plans. Search for an item and turn it off.
-		"\n\n\n/codex-rules\n?1\n1\n\nn\ny\n"
+		"\n\n\n\n\n/codex-rules\n?1\n1\n\nn\ny\n"
 	installed, saved, items, out := run(t, input)
 	if !installed || saved {
 		t.Fatalf("installed=%v saved=%v\n%s", installed, saved, out)
 	}
-	for _, want := range []string{"[1/6] System", "[2/6] Profile", "Which languages and runtimes?", "Choices 1-9 of 13", "1) [x] Personal", "found: 2.1.318", "Use for:", "Claude Code / user", "Skills:", "create  ~/.codex/AGENTS.md", "[6/6] Apply", "Done (tier A)."} {
+	for _, want := range []string{"[1/7] System", "[2/7] Profile", "Which languages and runtimes?", "Choices 1-9 of 13", "1) [x] Personal", "found: 2.1.318", "Use for:", "Claude Code / user", "Skills:", "create  ~/.codex/AGENTS.md", "[7/7] Apply", "Done (tier A)."} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q", want)
 		}
@@ -75,7 +75,7 @@ func TestPlainQuitAndBadInput(t *testing.T) {
 		t.Fatalf("installed=%v\n%s", installed, out)
 	}
 	for _, answer := range []string{"", "\n", "N\n", "q\n", "unexpected\n"} {
-		installed, _, _, out := run(t, strings.Repeat("\n", 10)+answer)
+		installed, _, _, out := run(t, strings.Repeat("\n", 12)+answer)
 		if installed || !strings.Contains(out, "Install now? [y/N]") {
 			t.Fatalf("confirmation %q: installed=%v\n%s", answer, installed, out)
 		}
@@ -83,7 +83,7 @@ func TestPlainQuitAndBadInput(t *testing.T) {
 }
 
 func TestPlainGeneralAndPopularViews(t *testing.T) {
-	input := strings.Repeat("\n", 8) + "popular\n?1\ngeneral\n/i-have-adhd\n1\n\n\ny\n"
+	input := strings.Repeat("\n", 10) + "popular\n?1\ngeneral\n/i-have-adhd\n1\n\n\ny\n"
 	installed, _, items, out := run(t, input)
 	if !installed || !strings.Contains(strings.Join(items, ","), "i-have-adhd") {
 		t.Fatalf("General skill was not installed: %v\n%s", items, out)
@@ -109,7 +109,7 @@ func TestPlainModelAnswers(t *testing.T) {
 		Apply: func(p *profile.Profile, _ bool, _ io.Writer) error { got = p.Answers; return nil },
 	}
 	// Select Claude Max and confirm Sonnet before previewing and choosing Quality.
-	input := strings.Repeat("\n", 7) + "/Claude Max\n1\n2\n?4\n4\n\nn\ny\n"
+	input := strings.Repeat("\n", 7) + "/Claude Max\n1\n2\n?4\n4\n\n\n\nn\ny\n"
 	var b strings.Builder
 	if installed, err := Run(w, cfg, strings.NewReader(input), &b); err != nil || !installed {
 		t.Fatalf("installed=%v err=%v\n%s", installed, err, b.String())
@@ -117,7 +117,7 @@ func TestPlainModelAnswers(t *testing.T) {
 	if strings.Join(got.Plans, ",") != "claude_max" || got.Routing != "quality" || len(got.Models) != 1 {
 		t.Errorf("answers: plans %v routing %q\n%s", got.Plans, got.Routing, b.String())
 	}
-	if !strings.Contains(b.String(), "[3/6] Models") {
+	if !strings.Contains(b.String(), "[3/7] Models") {
 		t.Errorf("no models step:\n%s", b.String())
 	}
 	for _, want := range []string{"Anthropic", "Confirm available models", "Details / Quality", "143 output tokens/s", "128,000 max output"} {
@@ -149,7 +149,7 @@ func modelsRun(t *testing.T, input string) (profile.Answers, string) {
 }
 
 func TestPlainLeaveModelsAlone(t *testing.T) {
-	got, out := modelsRun(t, strings.Repeat("\n", 9)+"n\ny\n")
+	got, out := modelsRun(t, strings.Repeat("\n", 11)+"n\ny\n")
 	if got.Routing != "" || got.Plans != nil {
 		t.Errorf("answers %+v", got)
 	}
@@ -158,20 +158,20 @@ func TestPlainLeaveModelsAlone(t *testing.T) {
 	}
 
 	// Going back from models to clear the plan keeps the current settings.
-	got, out = modelsRun(t, strings.Repeat("\n", 7)+"/Claude Pro\n1\n<\n/Claude Pro\n1\n\nn\ny\n")
+	got, out = modelsRun(t, strings.Repeat("\n", 7)+"/Claude Pro\n1\n<\n/Claude Pro\n1\n\n\n\nn\ny\n")
 	if got.Routing != "" || got.Plans != nil || !strings.Contains(out, "keep current models") {
 		t.Errorf("answers %+v\n%s", got, out)
 	}
 
 	// Keeping current models also works after selecting an account and a model.
-	got, out = modelsRun(t, strings.Repeat("\n", 7)+"/Claude Pro\n1\n2\n1\n\nn\ny\n")
+	got, out = modelsRun(t, strings.Repeat("\n", 7)+"/Claude Pro\n1\n2\n1\n\n\n\nn\ny\n")
 	if got.Routing != "" || got.Plans != nil || got.Models != nil || !strings.Contains(out, "How should tasks be routed?") {
 		t.Errorf("answers %+v\n%s", got, out)
 	}
 }
 
 func TestPlainCompanyBlocksExternalItems(t *testing.T) {
-	installed, _, items, out := run(t, "\n\n2\n\n\n\n\n/context7\n1\n\nn\ny\n")
+	installed, _, items, out := run(t, "\n\n2\n\n\n\n\n\n\n/context7\n1\n\nn\ny\n")
 	if !installed || slices.Contains(items, "context7") || !strings.Contains(out, "Company policy requires IT approval") || strings.Contains(out, "Which AI plans") {
 		t.Fatalf("installed=%v items=%v\n%s", installed, items, out)
 	}
@@ -191,7 +191,7 @@ func TestPlainCanRouteCodexWithoutClaudeCode(t *testing.T) {
 		Apply: func(p *profile.Profile, _ bool, _ io.Writer) error { got = p.Answers; return nil },
 	}
 	// Balanced, search plans for ChatGPT Plus, confirm the second Codex model.
-	input := strings.Repeat("\n", 7) + "/ChatGPT Plus\n1\n2\n\n\nn\ny\n"
+	input := strings.Repeat("\n", 7) + "/ChatGPT Plus\n1\n2\n\n\n\n\nn\ny\n"
 	var b strings.Builder
 	if installed, err := Run(w, cfg, strings.NewReader(input), &b); err != nil || !installed {
 		t.Fatalf("installed=%v err=%v\n%s", installed, err, b.String())
@@ -226,7 +226,7 @@ func TestPlainPlanErrorCanRetry(t *testing.T) {
 		}, nil
 	}}
 	// Take defaults through Items, turn saving off, retry, then decline to apply.
-	input := strings.Repeat("\n", 6) + "2\n\n\nn\n\nN\n"
+	input := strings.Repeat("\n", 6) + "2\n\n\n\n\nn\n\nN\n"
 	var out strings.Builder
 	installed, err := Run(wizard.New(cat, assets, &scan.Result{}), cfg, strings.NewReader(input), &out)
 	if installed || err != nil || len(saved) != 2 || saved[0] || saved[1] {
@@ -291,7 +291,7 @@ func TestConsoleWizardAt60Columns(t *testing.T) {
 	scan := &scan.Result{OS: "windows", Tier: "A", Programs: []*scan.Program{{Name: "codex", Fact: "codex", Version: "1.0"}}}
 	// Preview Company, ignore a modified arrow key, and accept Personal. Page to
 	// Research, toggle it, then find Python using line input within the key flow.
-	input := "y\r?2\x1b[1;2A\rn1p\r/Python\n1\r\r\r\r" +
+	input := "y\r?2\x1b[1;2A\rn1p\r/Python\n1\r\r\r\r\r\r" +
 		// Pick General, find a skill, and go back from Apply to keep Save off.
 		"v3/i-have-adhd\n1\rnb\ry"
 	in := bufio.NewReader(strings.NewReader(input))
@@ -348,7 +348,7 @@ func TestConsoleCancelKeys(t *testing.T) {
 
 func TestPlainOffersGemini(t *testing.T) {
 	// Only Claude Code was found; option 3 turns Gemini CLI / Antigravity on.
-	got, out := modelsRun(t, strings.Repeat("\n", 6)+"3\n\n\nn\ny\n")
+	got, out := modelsRun(t, strings.Repeat("\n", 6)+"3\n\n\n\n\nn\ny\n")
 	if strings.Join(got.Tools, ",") != "claude_code,gemini" {
 		t.Errorf("tools %v\n%s", got.Tools, out)
 	}

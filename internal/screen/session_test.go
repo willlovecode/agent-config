@@ -25,8 +25,8 @@ func view(s *Session, w, h int) string {
 
 func TestDefaultsEndInTheAnswersOfPlainMode(t *testing.T) {
 	s, got := testSession(t, claude(), codex())
-	// check, results, Personal, work, languages, frameworks, tools, plans, items, review, save
-	press(s, "\r"+strings.Repeat("\r", 10)+"y")
+	// check, results, Personal, work, languages, frameworks, tools, plans, terminal, shell, items, review, save
+	press(s, "\r"+strings.Repeat("\r", 12)+"y")
 	if !s.Done() {
 		t.Fatalf("not done:\n%s", view(s, 80, 24))
 	}
@@ -52,12 +52,13 @@ func TestDefaultsEndInTheAnswersOfPlainMode(t *testing.T) {
 		Apply: func(p *profile.Profile, save bool, _ io.Writer) error { want, wantSave = p, save; return nil },
 	}
 	var out strings.Builder
-	if ok, err := plain.Run(wizard.New(cat, assets, &scan.Result{}), cfg, strings.NewReader(strings.Repeat("\n", 10)+"y\n"), &out); !ok || err != nil {
+	if ok, err := plain.Run(wizard.New(cat, assets, &scan.Result{}), cfg, strings.NewReader(strings.Repeat("\n", 12)+"y\n"), &out); !ok || err != nil {
 		t.Fatalf("plain: %v\n%s", err, &out)
 	}
 	a, b := want.Answers, got.profile.Answers
 	if wantSave != got.save || !slices.Equal(want.Items, got.profile.Items) || a.Use != b.Use || a.Routing != b.Routing ||
-		!slices.Equal(a.Tools, b.Tools) || !slices.Equal(a.Work, b.Work) || !slices.Equal(a.Stacks, b.Stacks) {
+		!slices.Equal(a.Tools, b.Tools) || !slices.Equal(a.Work, b.Work) || !slices.Equal(a.Stacks, b.Stacks) ||
+		a.Terminal != b.Terminal || a.DefaultShell != b.DefaultShell {
 		t.Errorf("screen and plain mode disagree:\nscreen %+v %v\nplain  %+v %v", got.profile, got.save, want, wantSave)
 	}
 	if !slices.Equal(b.Tools, []string{"claude_code", "codex"}) || len(got.profile.Items) == 0 {
@@ -76,6 +77,8 @@ func TestPagesShowOneStepAtATime(t *testing.T) {
 		{"\r", "Which frameworks and platforms?"},
 		{"\r", "Which agent tools will you configure?"},
 		{"\r", "Which AI plans or accounts do you have?"},
+		{"\r", "Set up the terminal?"},
+		{"\r", "Which shell should Windows Terminal open?"},
 		{"\r", "Choose what to install."},
 		{"\r", "Review"},
 		{"\r", "Save your choices as a profile"},
@@ -111,9 +114,17 @@ func TestBackReturnsOneScreen(t *testing.T) {
 	if v := view(s, 80, 24); !strings.Contains(v, "Which AI plans") {
 		t.Fatalf("want plans:\n%s", v)
 	}
-	press(s, "\rb")
+	press(s, "\r")
+	if v := view(s, 80, 24); !strings.Contains(v, "Set up the terminal?") {
+		t.Fatalf("after the Models questions comes the Terminal stage:\n%s", v)
+	}
+	press(s, "b")
 	if v := view(s, 80, 24); !strings.Contains(v, "Which AI plans") {
-		t.Fatalf("back from Items should land on the last Models question:\n%s", v)
+		t.Fatalf("back from the first Terminal question should land on the last Models question:\n%s", v)
+	}
+	press(s, "\r\r\rb")
+	if v := view(s, 80, 24); !strings.Contains(v, "Which shell") {
+		t.Fatalf("back from Items should land on the last Terminal question:\n%s", v)
 	}
 	// The first page has nothing to go back to or restart.
 	s2, _ := testSession(t)
@@ -136,7 +147,7 @@ func TestRestartStartsOverWithDefaults(t *testing.T) {
 	if s.w.Has("work", "debugging") || len(s.w.Values("tools")) != 0 {
 		t.Errorf("restart kept answers: work=%v tools=%v", s.w.Values("work"), s.w.Values("tools"))
 	}
-	press(s, "\r"+strings.Repeat("\r", 10)+"y")
+	press(s, "\r"+strings.Repeat("\r", 12)+"y")
 	if got.calls != 1 || !slices.Equal(got.profile.Answers.Work, []string{"greenfield"}) {
 		t.Errorf("after restart: %+v", got.profile)
 	}
@@ -367,8 +378,12 @@ func TestPlansThenModelsThenRouting(t *testing.T) {
 		}
 	}
 	press(s, "4") // Quality
-	if v := view(s, 80, 24); !strings.Contains(v, "Choose what to install.") {
+	if v := view(s, 80, 24); !strings.Contains(v, "Set up the terminal?") {
 		t.Fatalf("a preset advances:\n%s", v)
+	}
+	press(s, "\r\r")
+	if v := view(s, 80, 24); !strings.Contains(v, "Choose what to install.") {
+		t.Fatalf("after the Terminal stage come the items:\n%s", v)
 	}
 	press(s, "\r")
 	if v := view(s, 100, 60); !strings.Contains(v, "Quality routing") || !strings.Contains(v, "Default model: Claude") {
@@ -385,7 +400,7 @@ func TestPlansAreOptional(t *testing.T) {
 	// SetupBlocked leaves access optional, so the Blocked rule for plans never traps
 	// the user here: continuing with none keeps the current models.
 	s, got := testSession(t, claude())
-	press(s, "y\r\r\r\r\r\r\r")
+	press(s, "y\r\r\r\r\r\r\r\r\r")
 	if v := view(s, 80, 24); !strings.Contains(v, "Choose what to install.") {
 		t.Fatalf("continuing with no plan:\n%s", v)
 	}
@@ -397,7 +412,7 @@ func TestPlansAreOptional(t *testing.T) {
 
 func TestItemsToggleViewsAndCost(t *testing.T) {
 	s, got := testSession(t, claude(), codex())
-	press(s, "y\r\r\r\r\r\r\r") // items
+	press(s, "y\r\r\r\r\r\r\r\r\r") // items
 	v := view(s, 100, 40)
 	if !strings.Contains(v, "of 3400 context tokens") || !strings.Contains(v, "tok") || !strings.Contains(v, "view: all") {
 		t.Fatalf("items page shows the token cost:\n%s", v)
@@ -435,7 +450,7 @@ func TestPlanErrorCanRetryAndBack(t *testing.T) {
 		}
 		return []install.Change{{Action: "run", What: "npm install sample"}, {Action: "create", What: "~/.codex/AGENTS.md"}}, nil
 	}
-	press(s, "y"+strings.Repeat("\r", 9)+"n") // save: no
+	press(s, "y"+strings.Repeat("\r", 11)+"n") // save: no
 	v := view(s, 80, 24)
 	if !strings.Contains(v, "could not read settings.json") || !strings.Contains(v, "(t)  Try again.") || strings.Contains(v, "(y)") {
 		t.Fatalf("plan error page:\n%s", v)
@@ -482,13 +497,13 @@ func TestApplyOutcome(t *testing.T) {
 		io.WriteString(out, "Done (tier A). Start new sessions in the clients you configured.\nTo do: add the MCP server with `claude mcp add x`\n")
 		return nil
 	}
-	press(s, "y\r\r\r\r\r3\r\r\r\r\ry") // turn Gemini on in Models
+	press(s, "y\r\r\r\r\r3\r\r\r\r\r\r\ry") // turn Gemini on in Models
 	if !s.Done() {
 		t.Fatalf("not done:\n%s", view(s, 80, 24))
 	}
 	v := view(s, 80, 24)
 	for _, want := range []string{"Setup complete", "Next steps", "Start new sessions in the clients you configured.",
-		"GEMINI.md", "add the MCP server with `claude mcp add x`", "is not on PATH", ".agtk", "step 6 of 6"} {
+		"GEMINI.md", "add the MCP server with `claude mcp add x`", "is not on PATH", ".agtk", "step 7 of 7"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("done page lacks %q:\n%s", want, v)
 		}
@@ -506,7 +521,7 @@ func TestApplyOutcome(t *testing.T) {
 		}
 		return ""
 	}
-	press(s2, "y"+strings.Repeat("\r", 10)+"y")
+	press(s2, "y"+strings.Repeat("\r", 12)+"y")
 	if v := view(s2, 80, 24); strings.Contains(v, "not on PATH") || strings.Contains(v, "GEMINI") {
 		t.Errorf("unexpected hint:\n%s", v)
 	}
@@ -517,7 +532,7 @@ func TestApplyOutcome(t *testing.T) {
 		io.WriteString(out, "Skills\n")
 		return errors.New("disk full")
 	}
-	press(s3, "y"+strings.Repeat("\r", 10)+"y")
+	press(s3, "y"+strings.Repeat("\r", 12)+"y")
 	installed, err := s3.Result()
 	if v := view(s3, 80, 24); installed || err == nil || !strings.Contains(v, "Setup failed") || !strings.Contains(v, "disk full") {
 		t.Errorf("failure: installed=%v err=%v\n%s", installed, err, v)

@@ -271,10 +271,10 @@ func runApply(args []string) error {
 	if err != nil {
 		return err
 	}
-	return install.Apply(install.Options{
+	return install.Apply(withTerminal(install.Options{
 		Home: home(), Assets: agentconfig.Assets, Catalog: cat, Profile: p, Policy: rules, Tier: t,
 		Exe: exe, SkipTools: *skip, Version: version, Out: os.Stdout,
-	})
+	}))
 }
 
 func runStatus() error {

@@ -22,9 +22,11 @@ type Answers struct {
 	Autonomy         string          `yaml:"autonomy,omitempty"`
 	Budget           string          `yaml:"budget,omitempty"`
 	AllowExternalMCP bool            `yaml:"allow_external_mcp,omitempty"`
-	Plans            []string        `yaml:"plans,omitempty"`   // selected accounts (legacy: gemini = gemini_pro)
-	Models           []routing.Model `yaml:"models,omitempty"`  // explicitly confirmed client models
-	Routing          string          `yaml:"routing,omitempty"` // saver, balanced, quality; empty or none leaves models alone
+	Plans            []string        `yaml:"plans,omitempty"`         // selected accounts (legacy: gemini = gemini_pro)
+	Models           []routing.Model `yaml:"models,omitempty"`        // explicitly confirmed client models
+	Routing          string          `yaml:"routing,omitempty"`       // saver, balanced, quality; empty or none leaves models alone
+	Terminal         string          `yaml:"terminal,omitempty"`      // on: apply the captured terminal setup; empty or off leaves it alone
+	DefaultShell     string          `yaml:"default_shell,omitempty"` // Windows Terminal profile name to make the default
 }
 
 func (a Answers) Company() bool {

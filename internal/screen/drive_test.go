@@ -41,7 +41,7 @@ func newFakeTerm(keys string, sizes ...[2]int) *fakeTerm {
 func TestDriveClearsBeforeEveryPageAndTakesSingleKeys(t *testing.T) {
 	s, got := testSession(t, claude(), codex())
 	// No Enter after the choice: "y" alone answers the first page.
-	term := newFakeTerm("y" + strings.Repeat("\r", 10) + "y")
+	term := newFakeTerm("y" + strings.Repeat("\r", 12) + "y")
 	drive(s, term, false)
 	if installed, err := s.Result(); !installed || err != nil || got.calls != 1 {
 		t.Fatalf("installed=%v err=%v calls=%d", installed, err, got.calls)
@@ -130,7 +130,7 @@ func TestDriveStreamsApplyProgress(t *testing.T) {
 		io.WriteString(out, "Skills\n  install  handoff\n")
 		return nil
 	}
-	term := newFakeTerm("y" + strings.Repeat("\r", 10) + "y" + "x")
+	term := newFakeTerm("y" + strings.Repeat("\r", 12) + "y" + "x")
 	drive(s, term, false)
 	out := term.out.String()
 	progress := strings.Index(out, "Skills\n  install  handoff")

@@ -136,20 +136,30 @@ not by branch or fork: a clone fetches every branch and a fork copies them all, 
 a repo that is never cloned on a work machine (`workspace`, private) keeps the home part
 off it.
 
-**At work: Terminal stage in the wizard, then `agtk apply`.**
+**On any machine: Terminal stage in the wizard, then `agtk apply`.** Built
+(`internal/install/terminal.go`, stage between Models and Items). Two questions:
+set up the terminal (default yes; a profile saved before this stage loads as no), and
+which Windows Terminal profile opens by default (from the analysis, else Git Bash when
+git is found, else Windows PowerShell). Saved as `answers.terminal` and
+`answers.default_shell`. The common part is embedded in the binary; the home part is
+read from `~/Code/workspace/terminal-home` only when `answers.use` is personal.
 
-- Windows Terminal: merge, never replace. Keep the machine's own profiles (WSL,
-  Azure, company ones); add the color schemes, actions and defaults; set the default
-  profile to the shell chosen in the wizard.
-- PowerShell and Git Bash: append one line to each existing profile that sources the
-  agtk-managed file (`~\.agtk\terminal\...`), so the company's profile stays intact
-  and undo removes one line.
-- Prompt tool and font: install per user (winget `--scope user`, or the release zip;
-  fonts into the per-user fonts folder), no admin. If installs are blocked, the
-  terminal still gets colors and keybindings and the done screen lists what was
-  skipped.
-- Default shell: also decides the shell rule in the work AGENTS.md (which shell
-  commands for you to run are written in), replacing the home rule "Git Bash only".
+- Windows Terminal: merge, never replace. The machine's own profiles stay; defaults
+  and globals are set key by key, schemes and themes replaced by name, actions and
+  keybindings by id. The default profile is set by name; when the machine has no such
+  profile it stays as it was and the done screen says so. Comments in `settings.json`
+  are lost on the first write (the backup keeps them).
+- PowerShell, Bash and git: the captured file goes to `~/.agtk/terminal/...` and the
+  machine's own file gets one line that loads it (`. "$HOME\.agtk\..."`,
+  `[ -f ~/.agtk/... ] && . ~/.agtk/...`, `$include` in `.inputrc`, `[include]` in
+  `.gitconfig`), once; a rerun adds nothing. The PowerShell profile is found where
+  Windows says Documents is (OneDrive on many company machines), but only if that lies
+  under the home being set up, so a run with a scratch home never touches the real one.
+- Font: not installed; the done screen lists it with its download source.
+- Undo restores every changed file and removes the created ones, through the usual
+  backup.
+- Not built: a prompt tool (none is used at home), and the default shell deciding the
+  shell rule in the work AGENTS.md.
 
 Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
 `terminal/` common parts inside the work zip.
@@ -214,6 +224,7 @@ context_budget:
    capture is in `terminal/`, not committed until reviewed.
 6. Terminal stage and apply, with undo: the common part on every machine, plus the home
    part from `workspace/terminal-home` when the wizard is told this is a private device.
+   **Built**; checked in a scratch home with company settings (apply, rerun, undo).
 7. Work zip: add Copilot files and `terminal/` common parts; rerun the personal-marker check.
 
 Each step ends with `agtk check` and the Go tests green.

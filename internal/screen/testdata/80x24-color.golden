@@ -1,5 +1,5 @@
 ===== system
-                       [2magtk setup | step 1 of 6 | System[0m
+                       [2magtk setup | step 1 of 7 | System[0m
 
 [1m   This is the agtk setup wizard. It will ask you a few questions and set up[0m
 [1m               Claude Code, Codex and Gemini CLI / Antigravity.[0m
@@ -12,7 +12,7 @@
 
 Choice [ynq] (Enter = y): 
 ===== system-result
-                       [2magtk setup | step 1 of 6 | System[0m
+                       [2magtk setup | step 1 of 7 | System[0m
 
 [1m                                 System check[0m
    System check complete. windows/amd64, 12 CPU threads, 16 GB RAM. Tier A.
@@ -29,7 +29,7 @@ Choice [ynq] (Enter = y):
 
 Choice [ybrq] (Enter = y): 
 ===== profile-use
-                      [2magtk setup | step 2 of 6 | Profile[0m
+                      [2magtk setup | step 2 of 7 | Profile[0m
 
 [1m                            Who is this setup for?[0m
          Your profile sets which components and models are available.
@@ -46,7 +46,7 @@ Choice [ybrq] (Enter = y):
 
 Choice [12?brq] (Enter = 1): 
 ===== work
-               [2magtk setup | step 2 of 6 | Profile | page 1 of 2[0m
+               [2magtk setup | step 2 of 7 | Profile | page 1 of 2[0m
 
 [1m                              What kind of work?[0m
           These choices help agtk recommend components for your work.
@@ -68,7 +68,7 @@ Choice [12?brq] (Enter = 1):
   [1m(r)[0m  Restart from the beginning.   [1m(q)[0m  Quit and do nothing.
 Choice [1-9y?nbrq] (Enter = y): 
 ===== languages
-               [2magtk setup | step 2 of 6 | Profile | page 1 of 2[0m
+               [2magtk setup | step 2 of 7 | Profile | page 1 of 2[0m
 
 [1m                         Which languages and runtimes?[0m
           These choices help agtk recommend components for your work.
@@ -90,7 +90,7 @@ Choice [1-9y?nbrq] (Enter = y):
   [1m(r)[0m  Restart from the beginning.   [1m(q)[0m  Quit and do nothing.
 Choice [1-9y?nbrq] (Enter = y): 
 ===== languages-page-2
-               [2magtk setup | step 2 of 6 | Profile | page 2 of 2[0m
+               [2magtk setup | step 2 of 7 | Profile | page 2 of 2[0m
 
 [1m                         Which languages and runtimes?[0m
           These choices help agtk recommend components for your work.
@@ -111,7 +111,7 @@ Choice [1-9y?nbrq] (Enter = y):
   [1m(r)[0m  Restart from the beginning.   [1m(q)[0m  Quit and do nothing.
 Choice [1-7y?pbrq] (Enter = y): 
 ===== tools
-                       [2magtk setup | step 3 of 6 | Models[0m
+                       [2magtk setup | step 3 of 7 | Models[0m
 
 [1m                     Which agent tools will you configure?[0m
         Detected clients start checked. Select others to install later.
@@ -129,7 +129,7 @@ Choice [1-7y?pbrq] (Enter = y):
 
 Choice [1-4y?brq] (Enter = y): 
 ===== tools-blocked
-                       [2magtk setup | step 3 of 6 | Models[0m
+                       [2magtk setup | step 3 of 7 | Models[0m
 
 [1m                     Which agent tools will you configure?[0m
         Detected clients start checked. Select others to install later.
@@ -148,7 +148,7 @@ Choice [1-4y?brq] (Enter = y):
   [1mSelect at least one agent tool to continue.[0m
 Choice [1-4y?brq] (Enter = y): 
 ===== plans
-                [2magtk setup | step 3 of 6 | Models | page 1 of 4[0m
+                [2magtk setup | step 3 of 7 | Models | page 1 of 4[0m
 
 [1m                    Which AI plans or accounts do you have?[0m
         Select accounts, or continue with none to keep current models.
@@ -169,7 +169,7 @@ Choice [1-4y?brq] (Enter = y):
   [1m(r)[0m  Restart from the beginning.   [1m(q)[0m  Quit and do nothing.
 Choice [1-9y?nbrq] (Enter = y): 
 ===== plans-details
-                       [2magtk setup | step 3 of 6 | Models[0m
+                       [2magtk setup | step 3 of 7 | Models[0m
 
 [1m                                  Claude Pro[0m
 
@@ -185,7 +185,7 @@ Choice [1-9y?nbrq] (Enter = y):
 
 Choice [bq] (Enter = b): 
 ===== models
-                       [2magtk setup | step 3 of 6 | Models[0m
+                       [2magtk setup | step 3 of 7 | Models[0m
 
 [1m                  Which models can you use on those accounts?[0m
     Confirm available models, or continue with none to keep your settings.
@@ -203,7 +203,7 @@ Choice [bq] (Enter = b):
 
 Choice [1-3y?brq] (Enter = y): 
 ===== routing
-                [2magtk setup | step 3 of 6 | Models | page 2 of 2[0m
+                [2magtk setup | step 3 of 7 | Models | page 2 of 2[0m
 
 [1m                          How should tasks be routed?[0m
             Preview each preset's routes, costs, limits and speeds.
@@ -226,8 +226,50 @@ Choice [1-3y?brq] (Enter = y):
   [1m(?)[0m  Describe a choice.   [1m(p)[0m  Previous page.   [1m(b)[0m  Back.
   [1m(r)[0m  Restart from the beginning.   [1m(q)[0m  Quit and do nothing.
 Choice [12?pbrq] (Enter = 1): 
+===== terminal
+                      [2magtk setup | step 4 of 7 | Terminal[0m
+
+[1m                             Set up the terminal?[0m
+    The same terminal on every machine. A company setup never gets the home
+                                     part.
+
+  [1m(1)[0m  Yes.  [2m(default)[0m
+       [2mWindows Terminal colors, font and key bindings, shell profiles and git[0m
+       [2m  settings from the captured setup.[0m
+       [2mThe machine's own profiles stay; one added line loads the shared part.[0m
+       [2m  A personal setup also gets the home part.[0m
+  [1m(2)[0m  No.
+       [2mLeave the terminal as it is.[0m
+
+  [1m(?)[0m  Describe a choice.
+  [1m(b)[0m  Back.
+  [1m(r)[0m  Restart from the beginning.
+  [1m(q)[0m  Quit and do nothing.
+
+Choice [12?brq] (Enter = 1): 
+===== default-shell
+                      [2magtk setup | step 4 of 7 | Terminal[0m
+
+[1m                   Which shell should Windows Terminal open?[0m
+                 New Windows Terminal tabs open this profile.
+
+  [1m(1)[0m  Git Bash.
+       [2mComes with Git for Windows.[0m
+  [1m(2)[0m  Windows PowerShell.  [2m(default)[0m
+       [2mPowerShell 5.1, on every Windows machine.[0m
+  [1m(3)[0m  PowerShell 7.
+       [2mNeeds PowerShell 7 installed.[0m
+  [1m(4)[0m  Command Prompt.
+       [2mcmd.exe.[0m
+
+  [1m(?)[0m  Describe a choice.
+  [1m(b)[0m  Back.
+  [1m(r)[0m  Restart from the beginning.
+  [1m(q)[0m  Quit and do nothing.
+
+Choice [1-4?brq] (Enter = 2): 
 ===== save
-                       [2magtk setup | step 5 of 6 | Review[0m
+                       [2magtk setup | step 6 of 7 | Review[0m
 
 [1m                Save your choices as a profile for agtk apply?[0m
       A saved profile lets you repeat this setup later with `agtk apply`.
@@ -240,7 +282,7 @@ Choice [12?pbrq] (Enter = 1):
 
 Choice [ynbrq] (Enter = y): 
 ===== confirm
-                       [2magtk setup | step 5 of 6 | Review[0m
+                       [2magtk setup | step 6 of 7 | Review[0m
 
 [1m                                Ready to apply?[0m
   This is exactly what will be written. Close the clients you are configuring
@@ -258,7 +300,7 @@ Choice [ynbrq] (Enter = y):
 
 Choice [ybrq]: 
 ===== done
-                       [2magtk setup | step 6 of 6 | Apply[0m
+                       [2magtk setup | step 7 of 7 | Apply[0m
 
 [1m                                Setup complete[0m
 

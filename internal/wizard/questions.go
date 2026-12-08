@@ -100,7 +100,28 @@ var questions = []*Question{
 	{ID: "plans", Stage: StageModels, Prompt: "Which AI plans or accounts do you have?", Multi: true, when: routingOn, def: fixed()},
 	{ID: "models", Stage: StageModels, Prompt: "Which models can you use on those accounts?", Multi: true, when: routingOn, def: fixed()},
 	{ID: "routes", Stage: StageModels, Prompt: "Preview routes for your confirmed models", ReadOnly: true, when: routingOn, def: fixed()},
+	{ID: "terminal", Stage: StageTerminal, Prompt: "Set up the terminal?", Options: []Option{
+		{Value: "on", Label: "Yes", Detail: "Windows Terminal colors, font and key bindings, shell profiles and git settings from the captured setup.\nThe machine's own profiles stay; one added line loads the shared part. A personal setup also gets the home part."},
+		{Value: "off", Label: "No", Detail: "Leave the terminal as it is."},
+	}, def: fixed("on")},
+	{ID: "default_shell", Stage: StageTerminal, Prompt: "Which shell should Windows Terminal open?", when: terminalOn,
+		Options: []Option{
+			{Value: "Git Bash", Label: "Git Bash", Detail: "Comes with Git for Windows."},
+			{Value: "Windows PowerShell", Label: "Windows PowerShell", Detail: "PowerShell 5.1, on every Windows machine."},
+			{Value: "PowerShell", Label: "PowerShell 7", Detail: "Needs PowerShell 7 installed."},
+			{Value: "Command Prompt", Label: "Command Prompt", Detail: "cmd.exe."},
+		}, def: fromAnalysis("default_shell", func(w *Wizard) []string {
+			if w.Scan.Find("git") != nil {
+				return []string{"Git Bash"}
+			}
+			return []string{"Windows PowerShell"}
+		})},
 }
+
+// shellNames are the Windows Terminal profile names the default_shell question offers.
+var shellNames = []string{"Git Bash", "Windows PowerShell", "PowerShell", "Command Prompt"}
+
+func terminalOn(w *Wizard) bool { return w.One("terminal") == "on" }
 
 func fixed(v ...string) func(*Wizard) []string { return func(*Wizard) []string { return v } }
 
