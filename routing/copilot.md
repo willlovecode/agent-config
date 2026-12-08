@@ -1,6 +1,6 @@
 # GitHub Copilot CLI
 
-Decided 2026-12-08 (`docs/manual-work-setup.md`, Part 2). Based on the Artificial
+Decided 2026-12-08 (`99d0745:docs/manual-work-setup.md`, Part 2). Based on the Artificial
 Analysis Coding Agent Index v2.1 and Intelligence Index, read 2026-12-08, against
 Copilot's usage-based token prices, read on docs.github.com the same day. Raw numbers:
 `data/aa-2026-12-08.md`.
@@ -71,7 +71,7 @@ The full list is in `data/aa-2026-12-08.md`.
 
 ## Settings
 
-Copied from `docs/manual-work-setup.md`, Part 2, step 4. `copilot config` uses dot
+Copied from `99d0745:docs/manual-work-setup.md`, Part 2, step 4. `copilot config` uses dot
 notation for nested keys. In a company setup, run the model and effort commands only
 where the rules of `harness/common.md` ("Company policy") allow; otherwise keep the
 current models.

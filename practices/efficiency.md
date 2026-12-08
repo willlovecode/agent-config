@@ -5,7 +5,7 @@ source in this repo; points marked **(unverified)** have none and need checking 
 agent relies on them. Model and effort choices per role are in `../routing/`.
 
 Sources: `docs/ai-agents-expertise.md` (2026-10-07), `docs/research.md` (2026-10),
-`v0.2.0:docs/portable-toolkit-design.md`, `docs/manual-work-setup.md` (2026-12-08), `README.md`,
+`v0.2.0:docs/portable-toolkit-design.md`, `99d0745:docs/manual-work-setup.md` (2026-12-08), `README.md`,
 `routing/data/aa-2026-12-08.md`, `v0.2.0:internal/routing/metrics.go` (snapshot 2026-11-05),
 `checks/budget.mjs`, `catalog/*.yaml`, and the user's global instructions. Read 2026-12-08.
 
@@ -43,7 +43,7 @@ Sources: `docs/ai-agents-expertise.md` (2026-10-07), `docs/research.md` (2026-10
 ## GitHub Copilot CLI
 
 - **Billing.** Usage-based since 2026-06-01. 1 AI credit = $0.01. Copilot bills per token
-  at about the vendors' API prices (`docs/manual-work-setup.md`, read 2026-12-08).
+  at about the vendors' API prices (`99d0745:docs/manual-work-setup.md`, read 2026-12-08).
   Individual paid plans include 1,500 to 20,000 credits a month (`routing/plans.md`,
   snapshot 2026-11-05).
 - **Cached input is cheap.** It is most of an agent's tokens: Copilot Fusion used 8M
@@ -52,7 +52,7 @@ Sources: `docs/ai-agents-expertise.md` (2026-10-07), `docs/research.md` (2026-10
 - **Effort drives output and reasoning tokens.** GPT-6.2 Sol costs $0.33 a task at low
   and $0.90 at xhigh. Use low for finding code and mechanical edits.
 - **Keep `contextTier` unset.** `long_context` raises prices above 272K tokens: input
-  doubles, output goes up 1.5x for GPT models (`docs/manual-work-setup.md`,
+  doubles, output goes up 1.5x for GPT models (`99d0745:docs/manual-work-setup.md`,
   `routing/data/aa-2026-12-08.md`).
 - **See what you spend.** `copilot config footer.showAiUsed true` and
   `footer.showModelEffort true`. `--usage-output-file` writes AI credits per model and

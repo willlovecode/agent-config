@@ -86,8 +86,8 @@ Example: `review.md` with `tools: Read, Grep, Glob, Bash`, `model: opus`,
 ## Settings, models and effort
 
 agtk did not touch Copilot's settings (in its time there was no documented default-model
-key, and unknown keys warn at startup). `docs/manual-work-setup.md` sets them with
-`copilot config` (dot notation for nested keys); take the values from `routing/copilot.md`. In a company setup, change models only where
+key, and unknown keys warn at startup). Set them as the "Settings" part of `routing/copilot.md` says:
+`copilot config` for most keys, `/model --global` for the default model and `settings.json` for subagents. In a company setup, change models only where
 "Company policy" in `common.md` allows:
 
 ```bash
