@@ -8,9 +8,9 @@ answers:
   work: [greenfield, research, data]
   autonomy: autonomous
   budget: normal
-  # From Dec 2026: switch gemini_pro to gemini_plus (free student year) or keep AI Pro
-  # (EUR 5.49 student price), then update routing/plans.md and run SYNC.md.
-  plans: [claude_pro, copilot, gemini_pro]
+  # Plans as of 2026-12-08: Claude Pro, Copilot Student, Google AI Plus (free student year),
+  # no ChatGPT plan, so Codex has no fallback role. When a plan changes, update routing/plans.md and run SYNC.md.
+  plans: [claude_pro, copilot_student, gemini_plus]
   routing: balanced
 items:
   - instructions-base

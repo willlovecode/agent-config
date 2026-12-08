@@ -1,14 +1,16 @@
 # Claude Code
 
-Sources: `profiles/home/AGENTS.md` ("Model choice"), `profiles/home/claude/model-settings.json`,
-`packs/core/agents/*.md`, `v0.2.0:auto-update/check-model.json`, `v0.2.0:internal/routing/*.go`, and the
-"Model choice" and "Model routing" sections of the user's global `~/.claude/CLAUDE.md`
-(all read 2026-12-08).
+Sources: `profiles/home/claude/model-settings.json`, `packs/core/agents/*.md`, FrontierCode
+1.1 (read 2026-11-27) and Artificial Analysis (`data/aa-2026-12-08.md`).
 
-## Roles (FrontierCode 1.1, read 2026-11-27)
+## Which benchmark decides (decided 2026-12-08)
 
-The table reads FrontierCode 1.1, all reasoning levels, on 2026-11-27 (unchanged since
-2026-10-18). Artificial Analysis was last read for it on 2026-10-11.
+Coding roles (explore, routine, implement, hard, review, mechanical) go by the coding
+benchmarks: FrontierCode and the Artificial Analysis Coding Agent Index. The
+Intelligence Index decides only for research. The AA Coding Agent Index measures Claude
+only at max, so for the other efforts FrontierCode stays the reading.
+
+## Roles (FrontierCode 1.1, read 2026-11-27; checked against Artificial Analysis 2026-12-08, no change)
 
 | Role | Model and effort | How |
 |---|---|---|
@@ -17,14 +19,15 @@ The table reads FrontierCode 1.1, all reasoning levels, on 2026-11-27 (unchanged
 | implement | Sonnet 5.5 at high | `implement` agent |
 | mechanical | Haiku 5.5 at medium | `mechanic` agent |
 | explore | Haiku 5.5 at medium | `scout` agent |
-| research | Sonnet 5.5 at high | Main session (from the routing presets; not in the "Model choice" table) |
+| research | Sonnet 5.5 at high | Main session |
 
-- Opus at medium is the strongest Claude setting per task: the top score of the board,
-  54.6% at $0.80 a task. Nothing Claude above it is worth its cost.
+- Opus at medium is the strongest Claude setting per task on FrontierCode: the top
+  score of the board, 54.6% at $0.80 a task. Nothing Claude above it is worth its cost.
 - Sonnet at high is the daily default to save subscription limit, not because it wins.
-- Haiku 5.5 at low: 34.8% at $0.06 a task, the cheapest Claude setting. History: agtk's
-  auto-update read-and-compare check job ran on it (`v0.2.0:auto-update/check-model.json`);
-  that job is gone, so no role uses it now.
+- Haiku 5.5 at low: 34.8% at $0.06 a task, the cheapest Claude setting; no role uses it.
+- On the Intelligence Index (research) Haiku at max scores 37 at $0.41 against Sonnet
+  at high 41 at $1.64. Research stays on Sonnet at high for its higher score; Haiku at
+  max is the cheaper option for bulk reading.
 
 ### Never use (FrontierCode 1.1, read 2026-11-27)
 
@@ -32,62 +35,49 @@ The table reads FrontierCode 1.1, all reasoning levels, on 2026-11-27 (unchanged
 |---|---|---|
 | Opus 5.5 | low, high, xhigh, max | medium |
 | Sonnet 5.5 | low, medium, xhigh, max | high |
-| Haiku 5.5 | xhigh, max | medium (low for the check job; high is not listed either way) |
+| Haiku 5.5 | xhigh, max | medium, low (high is not listed either way) |
 
-Each listed setting is beaten on score and cost by a neighbouring setting.
+Each listed setting is beaten on score and cost by a neighbouring setting. On the AA
+Coding Agent Index (2026-12-08) Haiku at max scores 30 at $2.25 and 1.3 h a task, below
+GPT-6.2 Sol at low (37, $0.33): it stays on the list for coding roles.
+
+## Fallbacks (decided 2026-12-08)
+
+Order and plan rules are in `plans.md`. Take a fallback only from plans the user owns.
+
+| Role | Use | Fallback |
+|---|---|---|
+| explore | Haiku 5.5 medium (`scout`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| routine | Sonnet 5.5 high | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| implement | Sonnet 5.5 high (`implement`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| hard | Opus 5.5 medium | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| review | Opus 5.5 medium (`review`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| mechanical | Haiku 5.5 medium (`mechanic`) | Copilot as in `copilot.md` (`auto` on Free or Student), then Antigravity |
+| research | Sonnet 5.5 high | Antigravity, then Copilot as in `copilot.md` |
+
+When a limit is hit: run the `handoff` skill, then continue in the fallback tool. With a
+ChatGPT plan, Codex (`codex.md`) comes last.
 
 ## Model ids and efforts (read 2026-12-08)
 
-| Model | Id | Subagent alias | `effortLevel` in `modelSettings` | Efforts the Go code allows (`v0.2.0:internal/routing/access.go:86-88`) |
-|---|---|---|---|---|
-| Opus 5.5 | `claude-opus-5-5` | `opus` | medium | medium |
-| Sonnet 5.5 | `claude-sonnet-5-5` | `sonnet` | high | high |
-| Haiku 5.5 | `claude-haiku-5-5` | `haiku` | medium | medium |
+| Model | Id | Subagent alias | `effortLevel` in `modelSettings` |
+|---|---|---|---|
+| Opus 5.5 | `claude-opus-5-5` | `opus` | medium |
+| Sonnet 5.5 | `claude-sonnet-5-5` | `sonnet` | high |
+| Haiku 5.5 | `claude-haiku-5-5` | `haiku` | medium |
 
 Subagent frontmatter (`packs/core/agents/`): `scout` haiku/medium, `mechanic`
-haiku/medium, `implement` sonnet/high, `review` opus/medium. Model classes in the Go code:
-Haiku fast, Sonnet standard, Opus deep.
+haiku/medium, `implement` sonnet/high, `review` opus/medium.
 
-## Presets (v0.2.0:internal/routing/routing.go, read 2026-12-08)
+## Prices (snapshot 2026-11-05)
 
-All presets use the same three settings (Opus medium, Sonnet high, Haiku medium); they
-differ only in which model takes which task.
-
-| Role | saver | balanced (default) | quality |
-|---|---|---|---|
-| Default model | Sonnet | Sonnet | Opus |
-| explore | Haiku | Haiku | Haiku |
-| routine, implement | Sonnet | Sonnet | Opus |
-| hard | Sonnet | Opus | Opus |
-| review | Sonnet | Opus | Opus |
-| mechanical | Haiku | Haiku | Haiku |
-| research | Sonnet | Sonnet | Sonnet |
-
-## Fallbacks (global `~/.claude/CLAUDE.md`, read 2026-12-08)
-
-Preset balanced, plans `claude_pro`, `copilot`, `gemini_pro` (`profiles/home/profile.yaml`).
-Generated by agtk from `v0.2.0:internal/routing/routing.go`; no reading date of its own.
-
-| Task | Use | Fallback |
+| Model | API price per 1M (in / cached / cache write / out) | Context / max output |
 |---|---|---|
-| Find code | Haiku 5.5 medium (`scout`) | Copilot Haiku 5.5, then Antigravity (AI Pro) |
-| Implement, tests, bug fixes | Sonnet 5.5 high (`implement`) | Copilot Sonnet 5.5, then Antigravity (AI Pro) |
-| Multi-file refactor, ambiguous design | Opus 5.5 medium | Copilot Opus 5.5, then Antigravity (AI Pro) |
-| Review before commit | Opus 5.5 medium (`review`) | Copilot Opus 5.5, then Antigravity (AI Pro) |
-| Renames, boilerplate | Haiku 5.5 medium (`mechanic`) | Copilot Haiku 5.5, then Antigravity (AI Pro) |
-| Long documents, literature | Sonnet 5.5 high | Antigravity (AI Pro), then Copilot Sonnet 5.5 |
+| Haiku 5.5 | $0.10 / $0.01 / – / $0.50 up to 100K input; above: $0.50 / $0.05 / – / $2.50 | 1,000,000 / 128,000 |
+| Sonnet 5.5 | $2 / $0.10 / $2.50 (5 min) / $10 | 1,000,000 / 128,000 |
+| Opus 5.5 | $4 / $0.20 / $5 (5 min) / $20 | 1,000,000 / 128,000 |
 
-When a limit is hit: run the `handoff` skill, then continue in the fallback tool.
-
-## Measured data (model data snapshot 2026-11-05, `v0.2.0:internal/routing/metrics.go`)
-
-| Setting | Output tokens/s | First answer (s) | $ per Intelligence Index task | API price per 1M (in / cached / cache write / out) | Context / max output |
-|---|---|---|---|---|---|
-| Haiku 5.5 medium | 224 | 11.39 | 0.09 | $0.10 / $0.01 / – / $0.50 up to 100K input; above: $0.50 / $0.05 / – / $2.50 | 1,000,000 / 128,000 |
-| Sonnet 5.5 high | 143 | 12.82 | 1.64 | $2 / $0.10 / $2.50 (5 min) / $10 | 1,000,000 / 128,000 |
-| Opus 5.5 medium | 110 | 18.70 | 2.45 | $4 / $0.20 / $5 (5 min) / $20 | 1,000,000 / 128,000 |
-
-## Newer data, not yet applied (Artificial Analysis, read 2026-12-08)
+## Artificial Analysis (read 2026-12-08)
 
 Claude models in Claude Code. The Coding Agent Index measures Claude only at max.
 
@@ -96,27 +86,3 @@ Claude models in Claude Code. The Coding Agent Index measures Claude only at max
 | Opus 5.5 | 58, $12.61, 1.1 h | max 59 at $10.04, xhigh 58 at $6.05, high 52 at $3.46, medium 48 at $2.45, low 35 at $0.98 |
 | Sonnet 5.5 | 56, $11.40, 1.4 h | max 55 at $10.02, xhigh 50 at $4.09, high 41 at $1.64, medium 31 at $0.78, low 26 at $0.51 |
 | Haiku 5.5 | 30, $2.25, 1.3 h | max 37 at $0.41, xhigh 35 at $0.25, high 30 at $0.16, medium 25 at $0.09, low 19 at $0.04 |
-
-## Open questions
-
-- Haiku at low: `v0.2.0:auto-update/check-model.json` uses it for the check job, but
-  `v0.2.0:internal/routing/access.go:86` allows only medium for Haiku.
-- Two readings disagree. On the Artificial Analysis Intelligence Index (2026-12-08) Haiku
-  at max (37 at $0.41) beats Sonnet at low and medium and Opus at low, yet the
-  FrontierCode reading (2026-11-27) puts Haiku at max on the never-use list. Which
-  benchmark rules for which role (see `README.md`) has not been applied to Claude Code yet.
-- Date of the Artificial Analysis reading: the "Model choice" text says it was last read
-  2026-10-11, while `v0.2.0:internal/routing/metrics.go` carries Artificial Analysis speed and cost figures
-  dated 2026-11-05.
-- Fallbacks: the global table falls back to Claude models in Copilot, but the Copilot
-  table of 2026-12-08 (`copilot.md`) gives Claude models no role there.
-- The Gemini fallback says "Antigravity (AI Pro)"; `profiles/home/profile.yaml` notes a
-  possible switch from `gemini_pro` to `gemini_plus` from December 2026, which would
-  change the label to "Antigravity (confirm access)".
-- `profiles/home/profile.yaml` lists Codex among the tools but no ChatGPT plan, so no
-  Codex fallback appears in the table.
-- Role names differ: the "Model choice" table has "Hardest design, debugging, review",
-  the routing table splits "Multi-file refactor, ambiguous design" and "Review before
-  commit", and the Go code has no separate everyday row.
-- `routing.HasClaudePlan` (`v0.2.0:internal/routing/routing.go:161`) accepts only `claude_pro` and `claude_max`;
-  Claude Ultra, Team and Enterprise plans cannot enable a preset.

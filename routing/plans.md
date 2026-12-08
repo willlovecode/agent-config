@@ -1,9 +1,9 @@
 # Plans, access and fallbacks
 
-Source: `v0.2.0:internal/routing/access.go`, `v0.2.0:internal/routing/routing.go` and `v0.2.0:internal/routing/metrics.go`, read 2026-12-08. Prices
-and allowances are the `v0.2.0:internal/routing/metrics.go` plan snapshot of 2026-11-05; check the linked pages
-before relying on them. Plan names describe how a user signs in or is billed; which models
-an account really offers is confirmed in the client.
+Source: the plan snapshot of 2026-11-05 from the old program (`v0.2.0:internal/routing/metrics.go`
+and `access.go`), read 2026-12-08. Check the linked pages before relying on prices and
+allowances. Plan names describe how a user signs in or is billed; which models an
+account really offers is confirmed in the client.
 
 ## Plans (snapshot 2026-11-05)
 
@@ -51,78 +51,39 @@ ChatGPT plans.
 
 | Tool | Models | Restrictions |
 |---|---|---|
-| Claude Code | Haiku 5.5 (fast, medium), Sonnet 5.5 (standard, high), Opus 5.5 (deep, medium) | – |
-| Codex | GPT-6 Luna (fast), GPT-6.1 Sol (standard; medium, xhigh), GPT-6.1 Terra (standard), GPT-6 Astra (deep; low, medium, xhigh) | ChatGPT Free and Go: only GPT-6 Luna, not configurable |
-| Copilot | `auto` (account default), Haiku, Sonnet, Opus 5.5, GPT-6.1 Sol, Gemini 4 Argon | Copilot Free and Student: only `auto` |
-| Antigravity | `auto`, Gemini 4 Argon | Antigravity baseline and Google AI Plus: only `auto` |
+| Claude Code | Haiku 5.5, Sonnet 5.5, Opus 5.5 | – |
+| Codex | GPT-6 Luna, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.2 Astra | ChatGPT Free and Go: only GPT-6 Luna, not configurable |
+| Copilot | `auto` (Copilot Fusion), Claude, GPT and Gemini models; current list in `copilot.md` | Copilot Free and Student: only `auto` (snapshot 2026-11-05) |
+| Antigravity | `auto`, Gemini 4 models | Antigravity baseline and Google AI Plus: only `auto` (snapshot 2026-11-05) |
 | Gemini CLI | `auto` | – |
 | Local model | `auto` in Claude Code and Codex | – |
 
-The class is fast, standard or deep; the efforts listed are the only ones the Go code
-allowed for that model. For Copilot the current choices are in `copilot.md`, which uses
-newer models than this list.
+Which effort to use per model is in the harness's routing file; this table only says
+what a plan offers.
 
 ## Rules
 
 - List only one of `gemini_pro` and `gemini_plus`.
-- Plans-only profiles: a preset needs `claude_pro` or `claude_max` among the plans, and
-  without Claude Code chosen nothing is routed.
-- Confirmed-models profiles: at least one confirmed model; each must belong to a chosen
-  plan, appear once, and be offered by that plan.
 
-## Fallback chain when a usage limit is hit
+## Fallback chain when a usage limit is hit (decided 2026-12-08)
 
-Always: run the `handoff` skill, then continue in the fallback tool.
+Always: run the `handoff` skill, then continue in the fallback tool. Take a fallback
+only from plans the user owns, in this order:
 
-### Plans only (older profiles, `Preset.Rows`)
-
-For each task, keep the preset's primary choice and add fallbacks in this order, only
-from plans the user owns:
-
-| Order | Tool | Condition | Model |
-|---|---|---|---|
-| 1 | GitHub Copilot | plan `copilot` | The same Claude model as the primary |
-| 2 | Antigravity | `gemini_pro` or `gemini_plus` | Account's choice; shown as "AI Pro" or "confirm access" |
-| 3 | Codex | plan `chatgpt` | GPT-6.1 Sol, effort by task (see `codex.md`) |
+| Order | Tool | Model |
+|---|---|---|
+| 1 | GitHub Copilot | The role table in `copilot.md`, not the Claude model of the primary. On a plan that offers only `auto` (Free, Student): `auto`. |
+| 2 | Antigravity | The account's models; on Google AI Plus or the baseline only `auto`. |
+| 3 | Codex | The role table in `codex.md`; needs ChatGPT Plus or higher. |
 
 Research tries Antigravity first, then Copilot, then Codex, because long documents are
 what Gemini is good at.
 
-### Confirmed models (newer profiles, `Setup.Rows`)
-
-The user confirms which models each plan really offers. For each task the models are
-ranked and the best one is used; the fallback is the next one that is a different tool
-or model (one fallback only).
-
-Each task wants a capability level:
-
-| Task | saver | balanced | quality |
-|---|---|---|---|
-| explore, mechanical | fast | fast | fast |
-| hard, review | standard | deep | deep |
-| routine | standard | standard | deep |
-| research | standard | standard | standard |
-
-A model's penalty, lowest wins:
-
-| Rule | Penalty |
-|---|---|
-| Each level below the wanted one | 6 |
-| Each level above the wanted one | 3 |
-| Tool not set up on this machine | +1 |
-| Model is `auto` | +1 |
-| Metered plan | +1, and +20 more in saver |
-
-Effort: the lowest allowed effort of that model, or the highest when the task wants deep.
-A tool's default model is its pick for the routine task.
+The old program's automatic chooser (presets and penalty scores, `v0.2.0:internal/routing/routing.go`)
+is gone; this table replaces it.
 
 ## Open questions
 
-- The fallback conditions test the generic plan names `copilot` and `chatgpt` only; a
-  profile with `copilot_pro` or `chatgpt_plus` gets no Copilot or Codex fallback in the
-  plans-only path (`v0.2.0:internal/routing/routing.go:268-272`).
-- `HasClaudePlan` ignores `claude_ultra`, `claude_team` and `claude_enterprise`.
-- The allowed-effort lists disagree with the never-use lists; see the open questions in
-  `claude-code.md` and `codex.md`.
-- The Copilot and Antigravity model lists predate GPT-6.2 Sol and the Gemini 4 Neon,
-  Carbon and Hydrogen models in the 2026-12-08 reading.
+- Copilot Student and Google AI Plus offering only `auto` is from the 2026-11-05
+  snapshot. Check `/model` in Copilot and the model picker in Antigravity on the home
+  machine.

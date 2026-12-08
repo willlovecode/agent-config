@@ -13,7 +13,7 @@ Copilot's usage-based token prices, read on docs.github.com the same day. Raw nu
 | explore, mechanical | GPT-6.2 Sol | `gpt-6.2-sol` | low | 37, $0.33, 7.2 min | 41, $0.18 |
 | review | Gemini 4 Neon | `gemini-4-neon` | high | not measured at high (xhigh: 59, $6.86) | 60, $3.74 |
 | hard (by hand) | Copilot Fusion, tier Max | `auto` with `fusionTier max` | – | 60, $4.13, 29.8 min | not measured |
-| research | not decided | – | – | – | – |
+| research | GPT-6.2 Sol | `gpt-6.2-sol` | xhigh | as routine | 56, $0.65 |
 
 - Agent index scores for Sol and Neon were measured in Codex and Antigravity CLI. Expect
   them lower inside Copilot (see the harness note in `README.md`). Copilot Fusion is the
@@ -27,7 +27,11 @@ Copilot's usage-based token prices, read on docs.github.com the same day. Raw nu
 - Copilot Fusion is never the default. Switch the session to it with `/model` for a hard
   task. It has no published price; Artificial Analysis' pay-per-token cost was $4.13 a
   task, about a third of Opus 5.5 at max ($12.61). Copilot lists 30% off until 2026-12-31.
-- No Claude model has a role (see the dropped list).
+- No Claude model has a role (see the dropped list). This also holds when Copilot is the
+  fallback for Claude Code (decided 2026-12-08): use this table, not the Claude model.
+- Research uses the routine setting until a reading of its own (decided 2026-12-08).
+- On a plan that offers only `auto` (Copilot Free, Student) this table does not apply:
+  use `auto` (`plans.md`).
 - Not yet checked on a machine: that `/model` offers low and xhigh for GPT-6.2 Sol and
   high for Gemini 4 Neon (left and right arrows step through a model's efforts). If not,
   take the nearest level and say so.
@@ -99,14 +103,7 @@ copilot config footer.showAiUsed true
 
 ## Open questions
 
-- Research has no Copilot model. The 2026-12-08 table names four roles only.
-- The Copilot Fusion model id is given as `auto` in the source; whether `/model` lists it
-  under another name was not checked here.
-- The source says "every Claude model, at every effort, costs more for the same score
-  than a GPT-6.2 model". On the Intelligence Index that is not strictly true for Haiku 5.5
-  at low and medium, which are cheaper than any GPT-6.2 setting (they score far lower).
-- The fallback table in the global instructions (`~/.claude/CLAUDE.md`, "Model routing")
-  sends Claude Code work to "Copilot Sonnet 5.5", "Copilot Opus 5.5" and "Copilot Haiku
-  5.5" when a limit is hit, while this table gives Claude models no role in Copilot.
-- `v0.2.0:internal/routing/access.go` lists Copilot models `gpt-6.1-sol` and `gemini-4-argon`;
-  the 2026-12-08 table uses `gpt-6.2-sol` and `gemini-4-neon`.
+- The Copilot Fusion model id is given as `auto` in the source; check how `/model` lists
+  it on the work laptop.
+- Copilot Student offering only `auto` is from the 2026-11-05 snapshot; check `/model` on
+  the home machine.

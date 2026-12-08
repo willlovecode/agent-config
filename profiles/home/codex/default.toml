@@ -1,6 +1,6 @@
-# Lines harness/codex.md sets in ~/.codex/config.toml (as v0.2.0:install.ps1 did). Only these two keys are
-# touched; the rest of that file is managed by the Codex app.
-# Reading of 2026-11-27 (FrontierCode 1.1): medium 50.2% at $0.36 a task, the best
-# score for the price; higher efforts are beaten on score and cost.
-model = "gpt-6.1-sol"
-model_reasoning_effort = "medium"
+# Lines harness/codex.md sets in ~/.codex/config.toml. Only these two keys are touched; the
+# rest of that file is managed by the Codex app.
+# Reading of 2026-12-08 (Artificial Analysis Coding Agent Index v2.1, in Codex): xhigh 50 at
+# $0.90 a task; max scores lower for more. Medium (45, $0.57) if a plan's limit runs short.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "xhigh"
