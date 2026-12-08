@@ -700,3 +700,30 @@ func TestReviewNamesTheTerminalSetup(t *testing.T) {
 		t.Errorf("terminal off, yet:\n%s", details)
 	}
 }
+
+// The default shell also decides the shell rule in the instructions, so a profile that
+// names one without the terminal step keeps it when saved again.
+func TestALoadedDefaultShellIsKeptWithTheTerminalOff(t *testing.T) {
+	w := newWizard(t)
+	if err := w.Load(&profile.Profile{Answers: profile.Answers{Use: "personal", DefaultShell: "Git Bash"}}); err != nil {
+		t.Fatal(err)
+	}
+	w.SetScan(fakeScan())
+	if got := w.Answers(); got.Terminal != "off" || got.DefaultShell != "Git Bash" {
+		t.Errorf("answers = %q, %q, want off, Git Bash", got.Terminal, got.DefaultShell)
+	}
+}
+
+// Turning the terminal off drops the shell chosen with it: the question is hidden then,
+// so the user could neither see nor change a shell that kept deciding the shell rule.
+func TestTurningTheTerminalOffDropsItsShell(t *testing.T) {
+	w := newWizard(t)
+	if err := w.Load(&profile.Profile{Answers: profile.Answers{Use: "personal", Terminal: "on", DefaultShell: "Command Prompt"}}); err != nil {
+		t.Fatal(err)
+	}
+	w.SetScan(fakeScan())
+	w.Set(w.Questions(StageTerminal)[0], "off")
+	if got := w.Answers(); got.Terminal != "off" || got.DefaultShell != "" {
+		t.Errorf("answers = %q, %q, want off and no shell", got.Terminal, got.DefaultShell)
+	}
+}

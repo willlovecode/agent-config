@@ -1,0 +1,11 @@
+{
+  "_comment": "The 'My shell' section agtk adds to the instructions, by the Windows Terminal profile that opens by default. Read by internal/install/shellrule.go and checks/budget.mjs. A shell with no entry gets no section.",
+  "head": "## My shell\n- Commands I run myself (deploys, ssh, anything I paste into a terminal):\n  ",
+  "tail": "\n  If a runbook is written for another shell, say so and offer to convert it.\n",
+  "rules": {
+    "Git Bash": "Git Bash only, never a mix. Use forward-slash paths (`C:/Users/...`,\n  `/c/Users/...`) and bash syntax (`KEY=\"...\"`, `$KEY`). Do not switch shells between\n  answers or put two shells in one answer; one fenced block per command, tagged `bash`.",
+    "Windows PowerShell": "Windows PowerShell 5.1 only, never a mix. Use PowerShell syntax\n  (`$env:KEY = \"...\"`); no `&&`, `||` or `?:` (5.1 lacks them). Do not switch shells\n  between answers or put two shells in one answer; one fenced block per command,\n  tagged `powershell`.",
+    "PowerShell": "PowerShell 7 only, never a mix. Use PowerShell syntax (`$env:KEY = \"...\"`).\n  Do not switch shells between answers or put two shells in one answer; one fenced\n  block per command, tagged `powershell`.",
+    "Command Prompt": "Command Prompt (cmd.exe) only, never a mix. Use cmd syntax (`set KEY=...`,\n  `%KEY%`) and backslash paths. Do not switch shells between answers or put two shells\n  in one answer; one fenced block per command, tagged `bat`."
+  }
+}

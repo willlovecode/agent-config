@@ -93,8 +93,19 @@ const COPILOT_GUARD = "## Git guard\n" +
   "Never run `git push`, `git reset --hard` or `git clean` (a dry run such as `git clean -n` is fine). " +
   "When one of them is needed, say so and let me run it.\n";
 
-function instructionTexts(profile, preset, plans) {
-  const parts = [read("base", "AGENTS.md"), read("profiles", profile, "AGENTS.md")]
+// The "My shell" section apply adds, as install.ShellRule builds it from the same file.
+function shellRule(ans) {
+  let shell = ans.default_shell || "";
+  if (!shell && ans.terminal === "on") {
+    shell = JSON.parse(read("terminal", "windows-terminal.json")).default_profile_name || "";
+  }
+  const r = JSON.parse(read("base", "shell-rules.json"));
+  return r.rules[shell] ? r.head + r.rules[shell] + r.tail : "";
+}
+
+function instructionTexts(profile, preset, plans, ans) {
+  const parts = [read("base", "AGENTS.md"), read("profiles", profile, "AGENTS.md"), shellRule(ans)]
+    .filter(Boolean)
     .map((p) => p.replace(/^﻿/, "").replace(/[\r\n \t]+$/, ""));
   const codex = `${GENERATED}\n\n${parts.join("\n\n")}\n`;
   const claude = preset ? `${codex.replace(/[\r\n \t]+$/, "")}\n\n${section(preset, plans)}\n` : codex;
@@ -118,7 +129,7 @@ for (const profile of readdirSync(join(repo, "profiles"))) {
   let preset = "";
   try { preset = resolve(ans.routing, ans.plans, useClaude); }
   catch (e) { failed = true; console.log(`FAIL profile ${profile}: ${e.message}`); }
-  const texts = instructionTexts(profile, preset, ans.plans);
+  const texts = instructionTexts(profile, preset, ans.plans, ans);
   const listed = baseline.skills.filter((s) => prof.packs.includes(s.pack) && !s.explicit_only);
   const authored = authoredSkills(profile);
   const skillTokens = [

@@ -1,5 +1,5 @@
 ## Environment (work)
-- Windows, PowerShell. Models are served through the company's LLM gateway; use
+- Windows. Models are served through the company's LLM gateway; use
   the aliases it provides, not model IDs from elsewhere.
 - Main project: a partly legacy Java codebase migrating to the cloud, in energy
   trading. Follow the project's own AGENTS.md and build commands first.

@@ -4,6 +4,7 @@
 description: "Home desktop: personal accounts, FrontierCode model table, auto-update on."
 answers:
   use: personal
+  default_shell: Git Bash   # decides the shell rule in the instructions; the terminal step stays off
   tools: [claude_code, codex, gemini]
   stacks: [python, java, spring, javascript]
   work: [greenfield, research, data]

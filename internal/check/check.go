@@ -268,6 +268,12 @@ func (c *checker) budget(fsys fs.FS, p *profile.Profile, items []*catalog.Item, 
 		b, _ := p.File(p.Instructions)
 		texts = append(texts, string(b))
 	}
+	// The shell rule apply adds; counted even where apply would leave it out for lack of
+	// Git for Windows, as the budget is the most the instructions can be.
+	term, _ := fs.Sub(fsys, "terminal")
+	if rule := install.ShellRule(fsys, p.Answers, term); rule != "" {
+		texts = append(texts, rule)
+	}
 	// Count each tool's generated instructions independently.
 	useClaude := len(p.Answers.Tools) == 0 || contains(p.Answers.Tools, "claude_code")
 	useCodex := len(p.Answers.Tools) == 0 || contains(p.Answers.Tools, "codex")

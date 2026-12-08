@@ -311,6 +311,9 @@ func (a *applier) instructions(items []*catalog.Item) error {
 	if len(parts) == 0 {
 		return nil
 	}
+	if rule := a.shellRule(); rule != "" {
+		parts = append(parts, rule)
+	}
 	claudeText, codexText, geminiText := SetupInstructionTexts(parts, a.route)
 	a.say("Instructions")
 	if a.useClaude {

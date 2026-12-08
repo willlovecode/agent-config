@@ -190,6 +190,9 @@ func (w *Wizard) Set(q *Question, value string) {
 	}
 	w.answered[q.ID] = true
 	if !q.Multi {
+		if q.ID == "terminal" && value == "off" && terminalOn(w) {
+			delete(w.answered, "default_shell") // its question hides now; see Answers
+		}
 		w.values[q.ID] = []string{value}
 		if q.ID == "use" && (!w.answered["routing"] || (w.Company() && len(w.Policy.Models) == 0)) {
 			w.values["routing"] = routingDefault(w)
@@ -277,7 +280,9 @@ func (w *Wizard) Answers() profile.Answers {
 		Use: w.One("use"), Tools: w.values["tools"], Stacks: append(append([]string(nil), w.values["stacks"]...), w.values["frameworks"]...), Work: w.values["work"],
 		Terminal: w.One("terminal"),
 	}
-	if terminalOn(w) {
+	// A shell given without the terminal step still decides the shell rule in the
+	// instructions, so it is kept.
+	if terminalOn(w) || w.answered["default_shell"] {
 		a.DefaultShell = w.One("default_shell")
 	}
 	if routingOn(w) {

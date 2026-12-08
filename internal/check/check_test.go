@@ -3,6 +3,8 @@ package check
 import (
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -126,5 +128,44 @@ func TestRepoProfilesAgreeWithTheirPresets(t *testing.T) {
 		if ch.failures != 0 {
 			t.Errorf("%s", out.String())
 		}
+	}
+}
+
+// The shell rule apply adds from default_shell counts against the budget like the rest.
+func TestBudgetCountsTheShellRule(t *testing.T) {
+	count := func(answers string) int {
+		t.Helper()
+		dir := t.TempDir()
+		rules, err := os.ReadFile(filepath.Join("..", "..", "base", "shell-rules.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, text := range map[string]string{
+			"profile.yaml":          "description: test\nanswers:\n  use: company\n  tools: [codex]\n" + answers + "items: []\ninstructions: AGENTS.md\n",
+			"AGENTS.md":             "Rule text.\n",
+			"base/shell-rules.json": string(rules),
+		} {
+			os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755)
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		p, err := profile.Load(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out strings.Builder
+		ch := &checker{w: &out}
+		ch.budget(os.DirFS(dir), p, nil, "test")
+		m := regexp.MustCompile(`instructions \(AGENTS\.md\)\s+(\d+)`).FindStringSubmatch(out.String())
+		if m == nil {
+			t.Fatalf("no AGENTS.md row:\n%s", out.String())
+		}
+		n, _ := strconv.Atoi(m[1])
+		return n
+	}
+	without, with := count(""), count("  default_shell: Git Bash\n")
+	if with < without+50 {
+		t.Errorf("AGENTS.md counted %d tokens with the Git Bash rule and %d without; the rule is about 90", with, without)
 	}
 }

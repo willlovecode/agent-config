@@ -178,7 +178,16 @@ read from `~/Code/workspace/terminal-home` only when `answers.use` is personal.
 - Font: not installed; the done screen lists it with its download source.
 - Undo restores every changed file and removes the created ones, through the usual
   backup.
-- Not built: the default shell deciding the shell rule in the work AGENTS.md.
+- Shell rule: the instructions of every tool get a "My shell" section for commands the
+  user runs, from `answers.default_shell`, else (terminal step on) the look's default
+  profile: Git Bash, Windows PowerShell, PowerShell 7 or Command Prompt; another shell
+  gets none. It also works without the terminal step, so the home profile carries
+  `default_shell: Git Bash` and no longer writes the rule by hand. The texts are in
+  `base/shell-rules.json`, read by apply, `agtk check` and `checks/budget.mjs`, so the
+  budgets count the rule. On Windows a Git Bash rule needs Git for Windows; without it
+  there is no rule and the done screen says so. The wizard keeps a loaded shell with the
+  terminal off, but drops it when the user turns the terminal off. The `install.ps1`
+  fallback does not generate it.
 
 Tier behaviour: Tier A and B apply all of it that the machine allows; Tier C ships the
 `terminal/` common parts inside the work zip, applied by its agtk.exe or, where that is
