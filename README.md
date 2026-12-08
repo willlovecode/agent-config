@@ -234,6 +234,8 @@ own `.agent-config-pin`; it strips `allowed-tools` from every skill and makes
   if a personal marker is in the kit or in a source agtk.exe embeds. CI builds it as an
   artifact, after `bootstrap/test-work-kit.ps1` installs the work profile from the zip into
   a scratch home and undoes it.
+- `docs/manual-work-setup.md` is a brief for a coding agent on a machine where policy
+  blocks agtk.exe: it sets up the terminal look and Copilot CLI's model routing by hand.
 - `checks/budget.mjs` (always-loaded tokens per profile against the budgets),
   `checks/test-hooks.mjs`, `checks/validate-skills.mjs`; all run in CI.
 
