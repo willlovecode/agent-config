@@ -92,7 +92,11 @@ copilot config footer.showModelEffort true
 copilot config footer.showAiUsed true
 ```
 
-- If `copilot config` refuses a `subagents.agents...` key, set the same values in
+- `copilot config` refuses the `subagents.agents...` keys (Copilot CLI 1.0.122, work
+  laptop, 2026-12-08: "cannot be changed with copilot config. Edit settings.json
+  directly."). Merge them into `~/.copilot/settings.json` as nested JSON
+  (`{"subagents": {"agents": {"scout": {"model": ..., "effortLevel": ...}}}}`), after a
+  backup, or set the same values in
   `/subagents`. If that does not list the custom agents, put `model:` into each
   `%USERPROFILE%\.copilot\agents\<name>.agent.md` instead; effort then cannot be set.
 - `fusionTier max` sets the tier for when you pick Fusion with `/model`; `model` keeps
